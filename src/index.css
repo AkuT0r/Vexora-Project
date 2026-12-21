@@ -1092,3 +1092,669 @@ pre {
     left: 40%;
   }
 }
+
+/* ——— Логотип VEXORA ——— */
+.brand .logo-mark {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+}
+.logo-word {
+  font-family: "Unbounded Variable", sans-serif;
+  font-weight: 800;
+}
+
+/* ——— Питомец Векс ——— */
+.mascot {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 10px 22px #00000066);
+}
+.mascot-float {
+  animation: petFloat 3.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mascot-arm {
+  animation: petWave 3s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 12%;
+}
+.mascot-eyes {
+  animation: petBlink 5.2s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mascot-tip {
+  animation: twinkle 2.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mascot-glow {
+  animation: petGlow 2.4s ease-in-out infinite;
+}
+.mascot-shadow {
+  fill: #04050f;
+  opacity: 0.4;
+  animation: petShade 3.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes petFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes petWave {
+  0%,
+  58%,
+  100% {
+    transform: rotate(0);
+  }
+  68% {
+    transform: rotate(-24deg);
+  }
+  78% {
+    transform: rotate(-6deg);
+  }
+  88% {
+    transform: rotate(-18deg);
+  }
+}
+@keyframes petBlink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  93% {
+    transform: scaleY(0.08);
+  }
+  96% {
+    transform: scaleY(1);
+  }
+}
+@keyframes petGlow {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.12;
+  }
+}
+@keyframes petShade {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(0.9);
+    opacity: 0.28;
+  }
+}
+
+/* ——— Векс на главной ——— */
+.intro {
+  position: relative;
+}
+.pet {
+  position: absolute;
+  right: 1%;
+  bottom: 3%;
+  width: clamp(140px, 15vw, 215px);
+  cursor: pointer;
+  user-select: none;
+  z-index: 2;
+}
+.pet:focus-visible {
+  outline: 2px solid #b99aff;
+  outline-offset: 6px;
+  border-radius: 24px;
+}
+.pet-bubble {
+  position: absolute;
+  top: -16%;
+  right: 76%;
+  width: max(185px, 15vw);
+  max-width: 245px;
+  background: #171436f2;
+  border: 1px solid #4b4190;
+  color: #efeaff;
+  border-radius: 16px 16px 4px 16px;
+  padding: 12px 15px;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 600;
+  box-shadow: 0 12px 34px #00000059;
+  animation: bubbleIn 0.35s ease-out;
+}
+@keyframes bubbleIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+
+/* ——— Сцена мини-игр на главной ——— */
+.games-scene {
+  background: linear-gradient(105deg, #14162c 0%, #1b1743 58%, #2a1e5e 100%);
+}
+.games-scene p {
+  max-width: 54%;
+}
+.scene-pet {
+  position: absolute;
+  right: clamp(8px, 3vw, 46px);
+  bottom: -2px;
+  width: clamp(120px, 13vw, 180px);
+  cursor: pointer;
+}
+.scene-pet:focus-visible {
+  outline: 2px solid #b99aff;
+  outline-offset: 4px;
+  border-radius: 20px;
+}
+
+/* ——— Страница игр ——— */
+.pet-coach {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  background: #14162a;
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  padding: 22px 26px;
+  margin: 26px 0 30px;
+}
+.pet-coach .mascot {
+  width: clamp(84px, 9vw, 118px);
+  flex: none;
+}
+.pet-coach strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffe08a;
+  margin-bottom: 6px;
+}
+.pet-coach p {
+  margin: 0;
+  font-size: 15px;
+}
+.pet-note {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 26px;
+  background: #171436;
+  border: 1px dashed #4b4190;
+  border-radius: 15px;
+  padding: 16px 20px;
+}
+.pet-note svg {
+  color: #ffd34e;
+  flex: none;
+  margin-top: 3px;
+}
+.pet-note svg + svg {
+  color: #b99aff;
+}
+.pet-note p {
+  margin: 0;
+  font-size: 14.5px;
+}
+.land.game-land {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.land.game-land .prev {
+  height: 64%;
+  width: auto;
+  max-width: 76%;
+}
+
+/* ——— Панель игры и чипы ——— */
+.game-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 22px 0 20px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #17192b;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: 8px 15px;
+  font-size: 14px;
+  font-weight: 750;
+  color: #d7d9ef;
+}
+.chip svg {
+  color: #ffd34e;
+}
+.chip.state {
+  color: #b9a5ff;
+}
+.game-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 470px) minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+.board-wrap {
+  position: relative;
+}
+.ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 11px;
+  background: #17192b;
+  border: 1px solid #373951;
+  color: #d7d9ef;
+  font-size: 14px;
+  font-weight: 750;
+}
+.ctl:hover:not(:disabled) {
+  border-color: var(--purple);
+  color: #c4afff;
+}
+.ctl:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ctl.on {
+  border-color: #ffd34e;
+  color: #ffd34e;
+  background: #262137;
+}
+
+/* ——— Поле сапёра ——— */
+.mine-board {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 5px;
+  background: #14162a;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px;
+}
+.m-cell {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: #232544;
+  border: 1px solid #33365f;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: clamp(14px, 2.2vw, 20px);
+  color: #cfd2ee;
+  padding: 0;
+  transition:
+    background 0.15s,
+    transform 0.15s,
+    box-shadow 0.2s;
+}
+.m-cell:hover:not(:disabled) {
+  background: #2c2f55;
+  transform: translateY(-1px);
+}
+.m-cell.open {
+  background: #171a30;
+  border-color: #20233f;
+}
+.m-cell.open:hover:not(:disabled) {
+  background: #171a30;
+  transform: none;
+}
+.m-cell.mine {
+  background: #3a1622;
+  border-color: #7d2a3d;
+  color: #ff8fa3;
+}
+.m-cell.mine.boom {
+  background: #ff5f74;
+  border-color: #ff8fa3;
+  color: #2b0a12;
+  animation: boom 0.4s ease-out;
+}
+.m-cell.flag {
+  color: #ff9db0;
+}
+.m-cell.hi {
+  background: #2e2c52;
+  z-index: 1;
+  animation: cellHi 0.44s ease-in-out infinite alternate;
+}
+@keyframes cellHi {
+  from {
+    box-shadow:
+      0 0 0 2px #ffd34e,
+      0 0 8px #ffd34e66;
+  }
+  to {
+    box-shadow:
+      0 0 0 2px #ffe98a,
+      0 0 16px #ffd34eaa;
+  }
+}
+@keyframes boom {
+  0% {
+    transform: scale(1.5);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.m-cell svg {
+  pointer-events: none;
+}
+
+/* ——— Поле змейки ——— */
+.snake-board {
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  gap: 3px;
+  background: #14162a;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px;
+}
+.s-cell {
+  aspect-ratio: 1;
+  border-radius: 5px;
+  background: #1b1d38;
+  display: grid;
+  place-items: center;
+  font-size: clamp(11px, 1.8vw, 16px);
+  color: #ffd34e;
+  transition: background 0.12s;
+}
+.s-cell.s-body {
+  background: #7c5cf6;
+}
+.s-cell.s-head {
+  background: #b79bff;
+  box-shadow: 0 0 10px #b79bff66;
+}
+.s-cell.s-food {
+  background: #232544;
+  text-shadow: 0 0 8px #ffd34e;
+  animation: foodPulse 1.5s ease-in-out infinite;
+}
+.s-cell.hi {
+  outline: 2px solid #ffd34e;
+  outline-offset: -2px;
+}
+.s-cell.s-body.hi,
+.s-cell.s-head.hi {
+  background: #8f6bff;
+}
+@keyframes foodPulse {
+  50% {
+    transform: scale(0.78);
+    opacity: 0.7;
+  }
+}
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 46px);
+  gap: 7px;
+  justify-content: center;
+  margin-top: 14px;
+}
+.dpad button {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border-radius: 12px;
+  background: #17192b;
+  border: 1px solid #373951;
+  color: #cfd2ee;
+  padding: 0;
+}
+.dpad button:hover:not(:disabled) {
+  border-color: var(--purple);
+  color: #c4afff;
+}
+.dpad button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ——— Итог хода ——— */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0a0c19d9;
+  backdrop-filter: blur(4px);
+  border-radius: 16px;
+  z-index: 3;
+  padding: 14px;
+  animation: enter 0.25s ease-out;
+}
+.overlay-box {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 330px;
+}
+.overlay-box h3 {
+  margin: 0;
+  font-size: 19px;
+}
+.overlay-box p {
+  font-size: 14px;
+  margin: 4px 0 12px;
+  color: #c9cbe4;
+}
+
+/* ——— Код, рассказ и журнал ——— */
+.trace {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.trace h3 {
+  font-size: 17px;
+  margin: 0;
+}
+.codebox {
+  position: relative;
+  background: #0f1124;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 0;
+  overflow: auto;
+  max-height: 348px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13.5px;
+  line-height: 1.85;
+}
+.cl {
+  display: flex;
+  gap: 14px;
+  padding: 0 16px;
+  white-space: pre;
+  color: #9aa1c7;
+  border-left: 3px solid transparent;
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+.cl b {
+  color: #50578a;
+  font-weight: 600;
+  user-select: none;
+  min-width: 18px;
+  text-align: right;
+}
+.cl.cmt {
+  color: #67709c;
+  font-style: italic;
+}
+.cl.on {
+  background: #251f4d;
+  color: #ffe9a8;
+  border-left-color: #ffd34e;
+}
+.cl.on b {
+  color: #ffd34e;
+}
+.narrate {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: #171436;
+  border: 1px solid #3f3777;
+  border-radius: 14px;
+  padding: 13px 16px;
+}
+.narrate .mascot {
+  width: 58px;
+  flex: none;
+}
+.narrate p {
+  margin: 0;
+  color: #ece7ff;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.console {
+  background: #0c0e1d;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 13px;
+  height: 138px;
+  overflow: auto;
+  font:
+    500 12.5px/1.9 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  color: #8f97c4;
+}
+.console > span {
+  color: #5d6493;
+  font-style: italic;
+}
+.console i {
+  color: #ffd34e;
+  font-style: normal;
+  font-weight: 700;
+  display: inline-block;
+  min-width: 16px;
+}
+.trace-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+/* ——— Адаптив игр ——— */
+@media (max-width: 950px) {
+  .game-grid {
+    grid-template-columns: 1fr;
+  }
+  .board-wrap {
+    max-width: 520px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .pet-bubble {
+    width: 200px;
+    font-size: 13px;
+    padding: 10px 13px;
+  }
+  .pet-coach {
+    padding: 18px 20px;
+    gap: 15px;
+  }
+  .games-scene p {
+    max-width: 60%;
+  }
+}
+@media (max-width: 735px) {
+  .brand .logo-mark {
+    width: 24px;
+    height: 24px;
+  }
+  .pet,
+  .scene-pet {
+    display: none;
+  }
+  .games-scene p {
+    max-width: 100%;
+  }
+  .game-bar {
+    gap: 10px;
+  }
+  .chip {
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+  .ctl {
+    height: 38px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .codebox {
+    max-height: 280px;
+    font-size: 12.5px;
+  }
+  .narrate .mascot {
+    width: 48px;
+  }
+  .narrate p {
+    font-size: 14px;
+  }
+  .console {
+    height: 110px;
+    font-size: 11.5px;
+  }
+  .pet-coach {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .pet-coach .mascot {
+    width: 92px;
+  }
+  .mine-board,
+  .snake-board {
+    padding: 7px;
+    gap: 4px;
+  }
+}

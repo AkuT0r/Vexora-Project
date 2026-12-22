@@ -1,4 +1,5 @@
-import { ArrowRight, Binary, Bomb, Footprints, Timer, Zap } from "lucide-react";
+import { ArrowRight, Binary, Bomb, Bug, Footprints, Timer, Zap } from "lucide-react";
+import { Debugger } from "./Debugger";
 import { GuessNumber } from "./GuessNumber";
 import { Mascot } from "./Mascot";
 import { Minesweeper } from "./Minesweeper";
@@ -133,6 +134,7 @@ export function Games({ page, go }: { page: string; go: (p: string) => void }) {
   if (page === "mine") return <Minesweeper go={go} />;
   if (page === "snake") return <Snake go={go} />;
   if (page === "guess") return <GuessNumber go={go} />;
+  if (page === "debug") return <Debugger go={go} />;
   return (
     <>
       <h1>Мини-игры</h1>
@@ -145,9 +147,9 @@ export function Games({ page, go }: { page: string; go: (p: string) => void }) {
         <div>
           <strong>Векс, гид по играм</strong>
           <p>
-            В «Сапёре» разбираем рекурсию, в «Змейке» — игровой цикл, а в
-            «Угадай число» — бинарный поиск. В каждой игре можно следить за
-            строками кода и запускать их по шагам.
+            В «Сапёре» разбираем рекурсию, в «Змейке» — игровой цикл, в
+            игре «Угадай число» — бинарный поиск, а в «Кодовом детективе» ищем и
+            исправляем баги. Код можно запускать по шагам.
           </p>
         </div>
       </div>
@@ -236,6 +238,38 @@ export function Games({ page, go }: { page: string; go: (p: string) => void }) {
             </p>
             <small>
               <Binary size={16} /> От 1 до 100 <b>•</b> Бинарный поиск
+            </small>
+          </div>
+        </button>
+        <button
+          className="card reveal"
+          style={{ transitionDelay: "210ms" }}
+          onClick={() => go("games/debug")}
+        >
+          <div
+            className="land game-land"
+            style={{
+              background:
+                "radial-gradient(120% 130% at 50% 0%, #352143 0%, #191629 58%, #101226 100%)",
+            }}
+          >
+            <div className="detective-preview" aria-hidden="true">
+              <span>01&nbsp; total = 0</span>
+              <span>02&nbsp; for value in data:</span>
+              <b><Bug size={18} /> total = value</b>
+              <span>04&nbsp; print(total)</span>
+            </div>
+          </div>
+          <div className="info">
+            <h3>
+              Кодовый детектив <ArrowRight size={21} />
+            </h3>
+            <p>
+              Найди ошибочную строку, проверь свою версию и проследи, как баг
+              меняет результат программы.
+            </p>
+            <small>
+              <Bug size={16} /> 3 дела <b>•</b> Поиск и разбор ошибок
             </small>
           </div>
         </button>

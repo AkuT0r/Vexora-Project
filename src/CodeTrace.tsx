@@ -6,7 +6,8 @@ export type TraceLine = { line: number; text: string };
 
 /**
  * Панель «код + объяснение»: подсвечивает текущую строку,
- * показывает рассказ Векса и журнал выполнения.
+ * показывает рассказ Векса и журнал выполнения. По необходимости
+ * строки можно превратить в доступные кнопки выбора.
  */
 export function CodeTrace({
   title = "Как выполняется код",
@@ -15,6 +16,8 @@ export function CodeTrace({
   text,
   log,
   controls,
+  onSelectLine,
+  selectedLine,
 }: {
   title?: string;
   code: string[];
@@ -22,6 +25,8 @@ export function CodeTrace({
   text: string;
   log: TraceLine[];
   controls: ReactNode;
+  onSelectLine?: (line: number) => void;
+  selectedLine?: number | null;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const cons = useRef<HTMLDivElement>(null);
@@ -41,19 +46,36 @@ export function CodeTrace({
         <CodeXml /> {title}
       </h3>
       <div className="codebox" ref={box}>
-        {code.map((c, i) => (
-          <div
-            key={i}
-            className={
-              "cl" +
-              (line === i + 1 ? " on" : "") +
-              (c.trimStart().startsWith("//") ? " cmt" : "")
-            }
-          >
-            <b>{i + 1}</b>
-            <span>{c || " "}</span>
-          </div>
-        ))}
+        {code.map((c, i) => {
+          const className =
+            "cl" +
+            (line === i + 1 ? " on" : "") +
+            (c.trimStart().startsWith("//") ? " cmt" : "") +
+            (onSelectLine ? " pick" : "") +
+            (selectedLine === i + 1 ? " selected" : "");
+          const content = (
+            <>
+              <b>{i + 1}</b>
+              <span>{c || " "}</span>
+            </>
+          );
+          return onSelectLine ? (
+            <button
+              key={i}
+              type="button"
+              className={className}
+              aria-label={`Выбрать строку ${i + 1}: ${c || "пустая строка"}`}
+              aria-pressed={selectedLine === i + 1}
+              onClick={() => onSelectLine(i + 1)}
+            >
+              {content}
+            </button>
+          ) : (
+            <div key={i} className={className}>
+              {content}
+            </div>
+          );
+        })}
       </div>
       <div className="narrate" role="status">
         <Mascot className="mini" title="Векс объясняет код" />

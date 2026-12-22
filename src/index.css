@@ -1565,6 +1565,38 @@ pre {
     background 0.18s,
     color 0.18s;
 }
+.cl.pick {
+  width: 100%;
+  justify-content: flex-start;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #9aa1c7;
+  font: inherit;
+  line-height: inherit;
+  text-align: left;
+}
+.cl.pick:hover {
+  color: #f4f0ff;
+  background: #ffffff09;
+}
+.cl.pick:active {
+  transform: none;
+}
+.cl.pick.selected {
+  color: #dfd2ff;
+  background: #2b224a;
+  border-left-color: #ad8bff;
+}
+.cl.pick.on {
+  background: #251f4d;
+  color: #ffe9a8;
+  border-left-color: #ffd34e;
+}
+.cl.pick.selected.on {
+  border-left-color: #ffe071;
+}
 .cl b {
   color: #50578a;
   font-weight: 600;
@@ -1820,4 +1852,119 @@ pre {
   .guess-answers svg {
     width: 15px;
   }
+}
+
+/* ——— Кодовый детектив ——— */
+.debug-case {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 100%;
+  box-sizing: border-box;
+  background:
+    radial-gradient(ellipse at 12% 0%, #31235270, transparent 55%),
+    #131526;
+}
+.debug-eyebrow {
+  color: #b9a5ff;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.15em;
+}
+.debug-case h2 {
+  display: block;
+  margin: 16px 0 0;
+  font-size: clamp(20px, 2.2vw, 27px);
+  line-height: 1.35;
+}
+.debug-case > p {
+  margin: 14px 0 20px;
+}
+.debug-output {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 18px;
+}
+.debug-output > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  background: #0d0f20;
+  border: 1px solid #2b2d47;
+  border-radius: 13px;
+}
+.debug-output small {
+  display: block;
+  color: #969bb9;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.debug-output b {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 20px;
+}
+.debug-output .expected {
+  color: #8de6b1;
+}
+.debug-output .actual {
+  color: #ff9b91;
+}
+.debug-feedback {
+  padding: 13px 14px;
+  border: 1px solid #393450;
+  border-radius: 12px;
+  background: #19162b;
+  color: #c9c2df;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.debug-feedback.retry {
+  border-color: #776040;
+  background: #282119;
+  color: #ffe0a0;
+}
+.debug-feedback.found {
+  border-color: #3e795c;
+  background: #14271f;
+  color: #aaf0c4;
+}
+.debug-progress {
+  margin-top: 15px;
+  color: #b9a5ff;
+  font-size: 13px;
+  font-weight: 750;
+}
+@media (max-width: 735px) {
+  .debug-case {
+    padding: 20px;
+  }
+}
+.detective-preview {
+  width: min(82%, 310px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #a7accb;
+  font: 600 clamp(11px, 1.5vw, 16px)/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.detective-preview span {
+  opacity: 0.78;
+}
+.detective-preview b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px;
+  border-left: 3px solid #ff9a70;
+  border-radius: 5px;
+  background: #ff9a701a;
+  color: #ffd3b7;
+  font-weight: 700;
+}
+.detective-preview b svg {
+  color: #ff9a70;
+  flex: none;
 }

@@ -38,6 +38,7 @@ const files = [
   "src/CodeTrace.tsx",
   "src/Games.tsx",
   "src/GuessNumber.tsx",
+  "src/Debugger.tsx",
   "src/Minesweeper.tsx",
   "src/Snake.tsx",
   "public/mountain.jpg",

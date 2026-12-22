@@ -26,6 +26,7 @@ import { Logo } from "./Logo";
 import { createDailyTasks } from "./dailyCoding";
 import { DocumentationHub, DocumentationLinks } from "./Documentation";
 import { explainCodeLine } from "./utils/explainCode";
+import { Snowfall } from "./Snowfall";
 
 const links = ["Главная", "Курсы", "Практика", "Игры", "Достижения"];
 const paths = ["home", "courses", "practice", "games", "awards"];
@@ -505,6 +506,7 @@ function App() {
   ];
   return (
     <>
+      <Snowfall />
       <header>
         <div className="wrap bar">
           {brand}

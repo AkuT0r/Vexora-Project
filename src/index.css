@@ -179,8 +179,9 @@ main {
   inset: 0;
   z-index: -1;
   background:
+    linear-gradient(90deg, #0a0c19 0%, #0a0c19df 24%, #0a0c1970 43%, transparent 68%),
     linear-gradient(transparent 79%, var(--bg)),
-    url("/mountain.jpg") center center/cover no-repeat;
+    url("/hero-sunset.jpg") center center/cover no-repeat;
 }
 .intro {
   min-height: clamp(485px, 39.5vw, 680px);
@@ -580,6 +581,7 @@ pre {
 @media (min-width: 1750px) {
   .sky {
     background-size:
+      100% 100%,
       100% 100%,
       1750px auto;
     background-color: #0a0c19;
@@ -1095,18 +1097,21 @@ pre {
 
 /* ——— Логотип VEXORA ——— */
 .brand .logo-mark {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   flex: none;
 }
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 9px;
 }
 .logo-word {
-  font-family: "Unbounded Variable", sans-serif;
-  font-weight: 800;
+  font-family: "Manrope Variable", sans-serif;
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: -0.065em;
+  line-height: 1;
 }
 
 /* ——— Питомец Векс ——— */
@@ -1206,66 +1211,12 @@ pre {
   }
 }
 
-/* ——— Векс на главной ——— */
-.intro {
-  position: relative;
-}
-.pet {
-  position: absolute;
-  right: 1%;
-  bottom: 3%;
-  width: clamp(140px, 15vw, 215px);
-  cursor: pointer;
-  user-select: none;
-  z-index: 2;
-}
-.pet:focus-visible {
-  outline: 2px solid #b99aff;
-  outline-offset: 6px;
-  border-radius: 24px;
-}
-.pet-bubble {
-  position: absolute;
-  top: -16%;
-  right: 76%;
-  width: max(185px, 15vw);
-  max-width: 245px;
-  background: #171436f2;
-  border: 1px solid #4b4190;
-  color: #efeaff;
-  border-radius: 16px 16px 4px 16px;
-  padding: 12px 15px;
-  font-size: 14px;
-  line-height: 1.55;
-  font-weight: 600;
-  box-shadow: 0 12px 34px #00000059;
-  animation: bubbleIn 0.35s ease-out;
-}
-@keyframes bubbleIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(0.96);
-  }
-}
-
 /* ——— Сцена мини-игр на главной ——— */
 .games-scene {
   background: linear-gradient(105deg, #14162c 0%, #1b1743 58%, #2a1e5e 100%);
 }
 .games-scene p {
-  max-width: 54%;
-}
-.scene-pet {
-  position: absolute;
-  right: clamp(8px, 3vw, 46px);
-  bottom: -2px;
-  width: clamp(120px, 13vw, 180px);
-  cursor: pointer;
-}
-.scene-pet:focus-visible {
-  outline: 2px solid #b99aff;
-  outline-offset: 4px;
-  border-radius: 20px;
+  max-width: 70%;
 }
 
 /* ——— Страница игр ——— */
@@ -1693,11 +1644,6 @@ pre {
     width: 100%;
     margin: 0 auto;
   }
-  .pet-bubble {
-    width: 200px;
-    font-size: 13px;
-    padding: 10px 13px;
-  }
   .pet-coach {
     padding: 18px 20px;
     gap: 15px;
@@ -1711,9 +1657,8 @@ pre {
     width: 24px;
     height: 24px;
   }
-  .pet,
-  .scene-pet {
-    display: none;
+  .brand .logo-word {
+    font-size: 18px;
   }
   .games-scene p {
     max-width: 100%;

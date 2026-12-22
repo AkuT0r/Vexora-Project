@@ -22,18 +22,10 @@ import { SiJavascript } from "react-icons/si";
 import { Daily, Week, dateKey as day } from "./Daily";
 import { courses } from "./courses";
 import { Games } from "./Games";
-import { LogoMark } from "./Logo";
-import { Mascot } from "./Mascot";
+import { Logo, LogoMark } from "./Logo";
 
 const links = ["Главная", "Курсы", "Практика", "Игры", "Достижения"];
 const paths = ["home", "courses", "practice", "games", "awards"];
-const petPhrases = [
-  "Привет! Я — Векс, питомец VEXORA. Кликни по мне.",
-  "В мини-играх видно, как выполняется код — строка за строкой.",
-  "Заходи каждый день: так растёт серия занятий.",
-  "Ошибаться полезно: после ошибки код становится понятнее.",
-  "Задание дня даёт +50 XP — оно в разделе «Практика».",
-];
 const logos = [FaPython, SiJavascript, FaHtml5, Database];
 const tips = [
   [
@@ -156,15 +148,6 @@ function App() {
   const { done, days, quests = [] } = progress,
     xp = done.length * 25 + quests.length * 50;
   const [today, setToday] = useState(() => day());
-  const [pet, setPet] = useState(0);
-  useEffect(() => {
-    const t = window.setTimeout(
-      () => setPet((p) => (p + 1) % petPhrases.length),
-      6500,
-    );
-    return () => window.clearTimeout(t);
-  }, [pet]);
-  const poke = () => setPet((p) => (p + 1) % petPhrases.length);
   useEffect(() => {
     const tick = () => setToday(day());
     const t = setInterval(tick, 15000);
@@ -299,8 +282,7 @@ function App() {
   ));
   const brand = (
     <button className="brand" onClick={() => go("home")}>
-      <LogoMark />
-      VEXORA
+      <Logo />
     </button>
   );
   const catalog = (all = false) => (
@@ -480,8 +462,8 @@ function App() {
                   </span>
                 </h1>
                 <p>
-                  Осваивай программирование с нуля, решай задачи
-                  <br className="wide" /> и прокачивай навыки в игровом формате.
+                  Осваивай программирование с нуля. Решай задачи,
+                  <br className="wide" /> получай опыт и открывай достижения.
                 </p>
                 <div className="actions">
                   <button
@@ -500,24 +482,6 @@ function App() {
                   <button className="secondary" onClick={() => setMenu("help")}>
                     <Play size={17} fill="currentColor" /> Как это работает
                   </button>
-                </div>
-                <div
-                  className="pet"
-                  role="button"
-                  tabIndex={0}
-                  aria-label="Векс — питомец VEXORA"
-                  onClick={poke}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      poke();
-                    }
-                  }}
-                >
-                  <div className="pet-bubble" key={pet}>
-                    {petPhrases[pet]}
-                  </div>
-                  <Mascot />
                 </div>
               </div>
             </section>
@@ -547,18 +511,6 @@ function App() {
                 <button className="primary" onClick={() => go("games")}>
                   Играть <ArrowRight size={20} />
                 </button>
-                <div
-                  className="scene-pet"
-                  role="button"
-                  tabIndex={0}
-                  aria-label="Векс — питомец VEXORA"
-                  onClick={() => go("games")}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") go("games");
-                  }}
-                >
-                  <Mascot />
-                </div>
               </div>
             </section>
             <section className="wrap block">{questBanner}</section>
@@ -816,7 +768,7 @@ function App() {
       )}
       {loading && (
         <div className="loader" role="status">
-          <Mascot />
+          <LogoMark />
           Загрузка...
           <div />
         </div>

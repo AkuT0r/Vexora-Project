@@ -1,8 +1,4 @@
-/**
- * Векс — жёлтый питомец VEXORA.
- * Мягкий персонаж с антенной-искрой: подмигивает, машет рукой и покачивается.
- * Анимации отключаются на уровне CSS при prefers-reduced-motion.
- */
+/** Векс — жёлтый пиксельный питомец VEXORA, показывается в разделе «Игры». */
 export function Mascot({
   className = "",
   title = "Векс — питомец VEXORA",
@@ -16,76 +12,53 @@ export function Mascot({
       viewBox="0 0 160 172"
       role="img"
       aria-label={title}
+      shapeRendering="crispEdges"
     >
-      <defs>
-        <linearGradient id="vx-body" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffe266" />
-          <stop offset="1" stopColor="#ffb62d" />
-        </linearGradient>
-      </defs>
-      <ellipse className="mascot-shadow" cx="80" cy="164" rx="42" ry="6" />
+      <ellipse className="mascot-shadow" cx="80" cy="163" rx="43" ry="6" />
       <g className="mascot-float">
-        {/* лапы */}
-        <ellipse cx="60" cy="152" rx="15" ry="8" fill="#f0a72b" />
-        <ellipse cx="100" cy="152" rx="15" ry="8" fill="#f0a72b" />
-        <ellipse
-          cx="30"
-          cy="106"
-          rx="11"
-          ry="18"
-          fill="#ffc93c"
-          transform="rotate(-14 30 106)"
-        />
-        {/* тело */}
-        <ellipse cx="80" cy="95" rx="52" ry="55" fill="url(#vx-body)" />
-        <ellipse cx="60" cy="68" rx="22" ry="14" fill="#fff0a8" opacity=".5" />
-        {/* фиолетовая косынка VEXORA */}
+        {/* Антенна и пиксельная искра */}
+        <rect x="77" y="20" width="7" height="16" fill="#f3b52f" />
+        <rect x="81" y="13" width="7" height="7" fill="#b695ff" />
+        <rect x="74" y="6" width="7" height="7" fill="#b695ff" />
+        <rect x="88" y="6" width="7" height="7" fill="#b695ff" />
+        <rect x="81" y="0" width="7" height="6" fill="#b695ff" />
+        <rect x="81" y="13" width="7" height="7" fill="#ffd857" />
+
+        {/* Голова с характерным ступенчатым силуэтом */}
         <path
-          d="M36 122 Q80 140 124 122 L121 135 Q80 153 39 135 Z"
-          fill="#6d4bf6"
+          d="M48 35h14V28h38v7h14v7h7v14h7v35h-7v14h-14v7H55v-7H41V98h-7V56h7V42h7z"
+          fill="#ffd84d"
         />
-        <circle cx="80" cy="138" r="5" fill="#ffd75e" />
-        {/* антенна с искрой */}
-        <path
-          d="M84 44 C 93 27 101 21 109 17"
-          stroke="#3b2a0d"
-          strokeWidth="4.5"
-          fill="none"
-          strokeLinecap="round"
-        />
-        <circle className="mascot-glow" cx="113" cy="12" r="9" fill="#a78bff" />
-        <path
-          className="mascot-tip"
-          d="M113 4.5c.6 3.4 2.1 4.9 5.5 5.5-3.4.6-4.9 2.1-5.5 5.5-.6-3.4-2.1-4.9-5.5-5.5 3.4-.6 4.9-2.1 5.5-5.5z"
-          fill="#ffd75e"
-        />
-        {/* лицо */}
+        <path d="M48 42h14v-7h36v7h14v7h7v14h7v28h-7v14H55v-7H41V56h7z" fill="#ffc632" />
+        <path d="M48 42h14v-7h36v7h14v7h7v14H41V49h7z" fill="#ffe36a" />
+        {/* Лицо-экран */}
+        <path d="M55 49h50v7h7v29h-7v7H55v-7h-7V56h7z" fill="#282044" />
         <g className="mascot-eyes">
-          <ellipse cx="64" cy="88" rx="7.5" ry="9.5" fill="#3b2a0d" />
-          <ellipse cx="97" cy="88" rx="7.5" ry="9.5" fill="#3b2a0d" />
-          <circle cx="66.6" cy="84.6" r="2.6" fill="#fff" />
-          <circle cx="99.6" cy="84.6" r="2.6" fill="#fff" />
+          <rect x="62" y="62" width="8" height="15" fill="#b9a2ff" />
+          <rect x="91" y="62" width="8" height="15" fill="#b9a2ff" />
+          <rect x="65" y="64" width="3" height="8" fill="#fff4c0" />
+          <rect x="94" y="64" width="3" height="8" fill="#fff4c0" />
         </g>
-        <ellipse cx="48" cy="103" rx="8.5" ry="5" fill="#ff8f5c" opacity=".8" />
-        <ellipse cx="113" cy="103" rx="8.5" ry="5" fill="#ff8f5c" opacity=".8" />
-        <path
-          d="M72 104 Q80.5 114 89 104"
-          stroke="#3b2a0d"
-          strokeWidth="4.5"
-          fill="none"
-          strokeLinecap="round"
-        />
-        {/* машущая рука */}
+        <rect x="76" y="84" width="8" height="4" fill="#ffb83e" />
+        {/* Руки */}
+        <path d="M34 103h14v7h7v21h-7v7H34v-7h-7v-21h7z" fill="#f2a929" />
         <g className="mascot-arm">
-          <ellipse
-            cx="133"
-            cy="104"
-            rx="11"
-            ry="18"
-            fill="#ffc93c"
-            transform="rotate(15 133 104)"
-          />
+          <path d="M112 103h14v7h7v21h-7v7h-14v-7h-7v-21h7z" fill="#ffc632" />
+          <rect x="126" y="96" width="7" height="7" fill="#ffe36a" />
+          <rect x="133" y="89" width="7" height="7" fill="#ffe36a" />
+          <rect x="140" y="82" width="7" height="7" fill="#ffe36a" />
         </g>
+        {/* Корпус и фиолетовая пиксельная эмблема */}
+        <path d="M48 117h14v-7h36v7h14v7h7v22h-7v7H48v-7h-7v-22h7z" fill="#ffd13b" />
+        <path d="M62 117h36v7h7v15H55v-15h7z" fill="#eaa52a" />
+        <rect x="69" y="124" width="8" height="8" fill="#805de5" />
+        <rect x="77" y="132" width="8" height="8" fill="#805de5" />
+        <rect x="85" y="124" width="8" height="8" fill="#805de5" />
+        {/* Ноги и ботинки */}
+        <path d="M55 146h18v9h-7v8H48v-8h7z" fill="#f2ad2b" />
+        <path d="M87 146h18v9h7v8H80v-8h7z" fill="#f2ad2b" />
+        <rect x="48" y="156" width="18" height="7" fill="#7652c9" />
+        <rect x="88" y="156" width="18" height="7" fill="#7652c9" />
       </g>
     </svg>
   );

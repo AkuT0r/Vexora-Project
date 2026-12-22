@@ -40,6 +40,7 @@ const files = [
   "src/Minesweeper.tsx",
   "src/Snake.tsx",
   "public/mountain.jpg",
+  "public/hero-sunset.jpg",
   "src/Daily.tsx",
   "public/python.jpg",
   "public/javascript.jpg",

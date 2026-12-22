@@ -304,6 +304,30 @@ h2 {
   color: white;
   border-color: #9072e5;
 }
+.learningSteps > .panel {
+  transition:
+    transform 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.24s ease,
+    background-color 0.24s ease;
+}
+.learningSteps > .panel:hover {
+  transform: translateY(-5px);
+  border-color: #9a7aff;
+  background-color: #1a1b32;
+  box-shadow:
+    0 12px 32px #7040fb24,
+    0 0 0 1px #9a7aff24;
+}
+.learningSteps > .panel > svg {
+  transition:
+    color 0.24s ease,
+    transform 0.24s ease;
+}
+.learningSteps > .panel:hover > svg {
+  color: #d2bdff;
+  transform: scale(1.1);
+}
 .land {
   display: flex;
   align-items: center;

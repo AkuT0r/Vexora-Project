@@ -431,7 +431,7 @@ function App() {
     </div>
   );
   const steps = (
-    <div className="steps">
+    <div className="steps learningSteps">
       {tips.map(([t, d], i) => {
         const I = icons[i];
         return (
@@ -904,13 +904,6 @@ function App() {
       </main>
       <footer className="wrap flex-wrap">
         {brand}
-        <a
-          className="hover:text-violet-300"
-          href="./vexora-source.zip"
-          download="vexora-source.zip"
-        >
-          Скачать исходники ↓
-        </a>
         <button onClick={() => setMenu("help")}>Как это работает</button>
       </footer>
       {menu === "help" && (

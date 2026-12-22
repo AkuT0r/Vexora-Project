@@ -145,7 +145,6 @@ nav .active:after {
   display: none;
 }
 .cover,
-.loader,
 .modal {
   position: fixed;
   inset: 0;
@@ -179,9 +178,8 @@ main {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, #0a0c19 0%, #0a0c19df 24%, #0a0c1970 43%, transparent 68%),
     linear-gradient(transparent 79%, var(--bg)),
-    url("/hero-sunset.jpg") center center/cover no-repeat;
+    url("/mountain.jpg") center center/cover no-repeat;
 }
 .intro {
   min-height: clamp(485px, 39.5vw, 680px);
@@ -519,43 +517,6 @@ pre {
   opacity: 1;
   transform: none;
 }
-.loader {
-  z-index: 20;
-  background: #0a0b19;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 16px;
-  animation: appear 0.15s both;
-  color: #cec1fe;
-}
-.loader svg {
-  width: 55px;
-  animation: bounce 0.35s infinite alternate;
-}
-.loader div {
-  width: 170px;
-  height: 5px;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #25203c;
-}
-.loader div:after {
-  content: "";
-  display: block;
-  background: #9b7aff;
-  height: 100%;
-  animation: progress 0.58s both;
-}
-@keyframes progress {
-  from {
-    width: 0;
-  }
-  to {
-    width: 100%;
-  }
-}
 @keyframes appear {
   from {
     opacity: 0;
@@ -801,9 +762,6 @@ pre {
     opacity: 1;
     transform: none;
   }
-  .loader {
-    display: none;
-  }
 }
 .sky i {
   position: absolute;
@@ -946,6 +904,114 @@ pre {
 .daily .scene h1 {
   max-width: 60%;
   font-size: clamp(24px, 3vw, 34px);
+}
+.dailyChallenge,
+.dailyCooldown,
+.dailyStart,
+.dailySolution {
+  margin: 22px 0;
+}
+.dailyChallenge > small {
+  color: #ffda87;
+  font-weight: 800;
+}
+.dailyChallenge h2,
+.dailyCooldown h2 {
+  margin: 12px 0;
+  font-size: clamp(21px, 3vw, 28px);
+}
+.dailyTaskMeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.dailyTaskMeta span {
+  color: #d3c4ff;
+  font-size: 13px;
+  font-weight: 800;
+}
+.dailyPrompt {
+  margin: 14px 0 20px;
+}
+.dailyChallenge form label {
+  display: block;
+  font-weight: 750;
+  margin-bottom: 10px;
+}
+.dailyCodeInput {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  box-sizing: border-box;
+  resize: vertical;
+  border: 1px solid #49496c;
+  border-radius: 12px;
+  background: #101221;
+  color: #e8dcff;
+  padding: 16px;
+  margin-bottom: 14px;
+  font: 15px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  tab-size: 2;
+}
+.dailyCodeInput:focus {
+  outline: 2px solid var(--purple);
+  outline-offset: 1px;
+}
+.dailyChallenge form > .primary {
+  margin-top: 2px;
+}
+.dailyReveal,
+.dailyHint {
+  display: inline-flex;
+  margin: 18px 18px 0 0;
+}
+.dailyHintText {
+  padding: 12px 16px;
+  background: #1b1737;
+  border-left: 3px solid var(--purple);
+  border-radius: 0 10px 10px 0;
+}
+.dailyWrong {
+  color: #ffadae;
+  margin: 14px 0 0 !important;
+}
+.dailyCooldown {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.dailyCooldown > svg {
+  flex: none;
+  margin-top: 6px;
+}
+.dailyCooldown p,
+.dailySolution p {
+  margin-bottom: 0;
+}
+.dailyStart label {
+  display: block;
+  font-weight: 750;
+  margin-bottom: 14px;
+}
+.dailyStart select {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #49496c;
+  border-radius: 12px;
+  background: #131526;
+  color: inherit;
+  padding: 14px;
+}
+.dailyStart > p {
+  margin-bottom: 0;
+  font-size: 14px;
+}
+.dailySolution {
+  border-color: #8870d8;
+}
+.dailySolution h3 {
+  margin: 0;
 }
 .entry {
   display: flex;
@@ -2121,5 +2187,211 @@ pre {
     border: 0;
     background: none;
     font-size: 10px;
+  }
+}
+
+/* Documentation pages and bilingual reference hub */
+.documentationHub {
+  margin: 26px 0;
+  padding: 0 22px;
+  border: 1px solid #414262;
+  border-radius: 17px;
+  background: #111327;
+}
+.documentationHub > summary {
+  justify-content: flex-start;
+  min-height: 64px;
+  font-size: 17px;
+  font-weight: 800;
+  color: #e5dcff;
+}
+.documentationHub > summary svg {
+  color: var(--purple);
+  flex: none;
+}
+.documentationIntro {
+  font-size: 15px !important;
+  margin: 0 0 20px !important;
+}
+.documentationGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 16px;
+  padding-bottom: 22px;
+}
+.documentationCard {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #15172b;
+}
+.documentationCard h3 {
+  justify-content: flex-start;
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+.documentationCard p {
+  font-size: 13px !important;
+  line-height: 1.6;
+  margin: 8px 0 !important;
+}
+.documentationCard p strong {
+  color: #d7c5ff;
+}
+.documentationCard .documentationNote {
+  color: #aeb1c7;
+  font-size: 12px !important;
+}
+.docLinkList {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0;
+}
+.docLinkList a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  color: #c6afff;
+  font-size: 13px;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.docLinkList a:hover {
+  color: #f4edff;
+}
+.docLinkList svg {
+  flex: none;
+}
+.docCourseLink {
+  justify-content: flex-start;
+  color: #ddd4ff;
+  font-size: 13px;
+  font-weight: 750;
+  margin-top: 10px;
+}
+.documentationLesson {
+  max-width: 900px;
+}
+.docLessonMeta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 10px 0 18px;
+}
+.docLessonMeta small {
+  margin: 0;
+  color: #c0b2eb;
+  font-size: 13px;
+}
+.documentationLesson > h1 {
+  margin: 8px 0 30px;
+}
+.docSection,
+.docExplanation {
+  margin: 22px 0;
+}
+.docSection h2,
+.docExplanation h2 {
+  justify-content: flex-start;
+  margin: 0 0 10px;
+  font-size: clamp(18px, 2vw, 23px);
+}
+.docSection p,
+.docExplanation p {
+  font-size: 16px;
+  line-height: 1.8;
+  margin: 0;
+}
+.docSection pre {
+  margin: 14px 0 0;
+}
+.docExplanation {
+  padding: 20px 22px;
+  border-left: 3px solid #9a7aff;
+  border-radius: 0 13px 13px 0;
+  background: #171532;
+}
+.docCodeNotes {
+  display: grid;
+  gap: 10px;
+  padding-left: 30px;
+  margin: 12px 0 0;
+}
+.docCodeNotes li {
+  padding-left: 6px;
+  color: #a99ad1;
+}
+.docCodeNotes code {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #d7c3ff;
+  font: 14px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: #131526;
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+.docCodeNotes span {
+  display: block;
+  color: #c6c8dc;
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 4px 0 8px;
+}
+.docLessonActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 28px 0;
+}
+.docLessonActions button:disabled {
+  opacity: 0.8;
+  cursor: default;
+  transform: none;
+}
+.lessonReferences {
+  margin: 24px 0;
+  padding: 0 18px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #111327;
+}
+.lessonReferences > summary {
+  justify-content: flex-start;
+  padding: 18px 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #d8caff;
+}
+.lessonReferences > summary svg {
+  flex: none;
+}
+.lessonReferences > p {
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+
+@media (max-width: 600px) {
+  .documentationHub {
+    padding: 0 14px;
+  }
+  .documentationHub > summary {
+    font-size: 14px;
+  }
+  .docLessonMeta {
+    justify-content: flex-start;
+  }
+  .docLessonActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .docLessonActions button {
+    white-space: normal;
+    height: auto;
+    min-height: 52px;
   }
 }

@@ -1,5 +1,18 @@
-import { useState } from "react";
-import { ArrowRight, Check, Lightbulb, Sparkles } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { ArrowRight, Check, Lightbulb, Sparkles, Timer } from "lucide-react";
+import { courses } from "./courses";
+import { dailyTaskFamilies, normalizeCode, type DailyCodeTask } from "./dailyCoding";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export type DailyChallenge = {
+  courseIndex: number;
+  tasks: DailyCodeTask[];
+  taskIndex: number;
+  issuedAt: number;
+  status: "active" | "completed" | "revealed";
+  finishedAt?: number;
+};
 
 export function dateKey(n = 0) {
   const d = new Date();
@@ -38,155 +51,166 @@ export function Week({ days }: { days: string[] }) {
 }
 
 export function Daily({
-  today,
-  completed,
-  complete,
-  go,
+  challenge,
+  onIssue,
+  onTaskComplete,
+  onReveal,
 }: {
-  today: string;
-  completed: boolean;
-  complete: () => void;
-  go: (p: string) => void;
+  challenge?: DailyChallenge;
+  onIssue: (courseIndex: number) => void;
+  onTaskComplete: () => void;
+  onReveal: () => void;
 }) {
-  const [value, setValue] = useState(""),
-    [wrong, setWrong] = useState(false),
-    [hint, setHint] = useState(false);
-  const d = new Date(today),
-    n = Math.floor(
-      Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000,
+  const [courseIndex, setCourseIndex] = useState(0);
+  const [source, setSource] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const [showHint, setShowHint] = useState(false);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    setSource("");
+    setFeedback("");
+    setShowHint(false);
+  }, [challenge?.taskIndex, challenge?.issuedAt]);
+
+  const activeTask = challenge?.tasks?.[challenge.taskIndex];
+  const course = challenge ? courses[challenge.courseIndex] : undefined;
+  const family = dailyTaskFamilies[challenge?.courseIndex ?? courseIndex] ?? "python";
+  const cooldownUntil =
+    challenge && challenge.status !== "active" && challenge.finishedAt
+      ? challenge.finishedAt + DAY_MS
+      : 0;
+  const remaining = Math.max(0, cooldownUntil - now);
+  const hours = Math.floor(remaining / 3600000);
+  const minutes = Math.ceil((remaining % 3600000) / 60000);
+  const taskCount = challenge?.tasks?.length ?? 0;
+  const canStart = !challenge || (challenge.status !== "active" && remaining === 0);
+  const isActive = challenge?.status === "active" && !!activeTask;
+
+  function checkCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!activeTask) return;
+    const candidate = normalizeCode(source, family);
+    const accepted = activeTask.accepted.some(
+      (answer) => normalizeCode(answer, family) === candidate,
     );
-  const a = 2 + (n % 7),
-    b = 3 + (Math.floor(n / 7) % 6),
-    c = 1 + (Math.floor(n / 42) % 5);
-  const [title, lang, code, result, tip, why] = (
-    [
-      [
-        "Золотой запас",
-        "Python",
-        `coins = ${a}\nfor i in range(${b}):\n    coins += ${c}\nprint(coins)`,
-        a + b * c,
-        "range задаёт число повторений. Оператор += прибавляет значение справа.",
-        `К ${a} монетам прибавляем ${c} ещё ${b} раз.`,
-      ],
-      [
-        "Критический удар",
-        "JavaScript",
-        `let hit = ${b};\nlet bonus = ${a};\nconsole.log(hit * 2 + bonus);`,
-        b * 2 + a,
-        "Умножение выполняется до сложения.",
-        `Удваиваем ${b}, затем прибавляем ${a}.`,
-      ],
-      [
-        "Поровну на всех",
-        "Python",
-        `gems = ${a * b + c}\nplayers = ${b}\nprint(gems // players)`,
-        Math.floor((a * b + c) / b),
-        "Оператор // делит нацело и округляет вниз.",
-        `Каждый получит равную долю. Остаток — ${(a * b + c) % b}.`,
-      ],
-      [
-        "Секретный слот",
-        "JavaScript",
-        `const bag = [${a}, ${a + b}, ${a + b + c}];\nconsole.log(bag[1] - bag[0]);`,
-        b,
-        "Индексы массива начинаются с нуля.",
-        `Из второго значения ${a + b} вычитаем первое, ${a}.`,
-      ],
-      [
-        "Ключ от сундука",
-        "Python",
-        `keys = ${a + b}\nif keys >= ${b}:\n    keys -= ${c}\nprint(keys)`,
-        a + b - c,
-        "Если условие верно, выполняется вычитание.",
-        `${a + b} больше или равно ${b}, поэтому вычитаем ${c}.`,
-      ],
-      [
-        "Энергия портала",
-        "JavaScript",
-        `let mana = ${c};\nfor (let i = 0; i < ${a}; i++) {\n  mana += ${b};\n}\nconsole.log(mana);`,
-        c + a * b,
-        "Счётчик i начинается с нуля и растёт до границы, не включая её.",
-        `К ${c} прибавляем ${b} ровно ${a} раз.`,
-      ],
-      [
-        "Шифр гильдии",
-        "Python",
-        `word = "XP" * ${b}\nprint(len(word) + ${a})`,
-        2 * b + a,
-        "Строка повторяется, а len считает символы.",
-        `В каждом повторении два символа. К длине ${2 * b} прибавляем ${a}.`,
-      ],
-      [
-        "Зелье силы",
-        "JavaScript",
-        `function boost(x) {\n  return x + ${a};\n}\nconsole.log(boost(boost(${b})));`,
-        b + 2 * a,
-        "Сначала вычисли внутренний вызов boost.",
-        `Первый вызов даёт ${a + b}. Второй прибавляет ещё ${a}.`,
-      ],
-    ] as const
-  )[n % 8];
+    if (accepted) {
+      setFeedback("");
+      onTaskComplete();
+    } else {
+      setFeedback("Пока не совпадает с рабочим вариантом. Проверь синтаксис и попробуй ещё раз.");
+    }
+  }
+
   return (
     <div className="lesson daily">
       <div className="scene quest">
         <small>
-          <Sparkles size={18} /> Задание дня · {lang}
+          <Sparkles size={18} /> Задание дня · {challenge?.status === "revealed" ? "без награды" : challenge?.status === "completed" ? "125 XP получено" : "+125 XP"}
         </small>
-        <h1>{title}</h1>
-        <p>{completed ? "Награда получена" : "Награда: +50 XP"}</p>
+        <h1>Напиши код сам</h1>
+        <p>Выбери язык и реши от 2 до 4 случайных мини-заданий. Никаких вариантов ответа — только твой код.</p>
       </div>
-      <h3>Какое число выведет программа?</h3>
-      <pre>{code}</pre>
-      {completed ? (
-        <div className="success panel" role="status">
-          <h3>
-            Верно! Ответ: {result} <Check />
-          </h3>
-          <p>{why} Новое задание откроется завтра.</p>
-          <button className="primary" onClick={() => go("awards")}>
-            Мой прогресс <ArrowRight />
-          </button>
-        </div>
-      ) : (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (/^\d+$/.test(value.trim()) && Number(value) === result)
-              complete();
-            else setWrong(true);
-          }}
-        >
-          <div className="entry">
-            <input
-              autoComplete="off"
-              inputMode="numeric"
-              required
-              placeholder="Введи число"
-              aria-label="Твой ответ"
-              value={value}
-              onChange={(e) => {
-                setValue(e.target.value);
-                setWrong(false);
-              }}
-            />
-            <button className="primary">
-              Проверить <ArrowRight size={18} />
-            </button>
+
+      {isActive && activeTask && course && (
+        <section className="dailyChallenge panel" aria-labelledby="challenge-title">
+          <div className="dailyTaskMeta">
+            <small>{course.name} · задание {challenge!.taskIndex + 1} из {taskCount}</small>
+            <span>{challenge!.taskIndex + 1}/{taskCount}</span>
           </div>
-          {wrong && (
-            <p role="alert">Пока не сходится. Попробуй пройти код по шагам.</p>
-          )}
+          <h2 id="challenge-title">Твоя задача</h2>
+          <p className="dailyPrompt">{activeTask.prompt}</p>
+          <form onSubmit={checkCode}>
+            <label htmlFor="daily-code">Твой код</label>
+            <textarea
+              id="daily-code"
+              className="dailyCodeInput"
+              autoCapitalize="off"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              rows={5}
+              value={source}
+              onChange={(event) => {
+                setSource(event.target.value);
+                setFeedback("");
+              }}
+              placeholder="Напиши решение здесь…"
+              required
+            />
+            <button className="primary" type="submit">
+              Проверить код <ArrowRight size={18} />
+            </button>
+          </form>
+          {feedback && <p className="dailyWrong" role="alert">{feedback}</p>}
           <button
             type="button"
-            className="back"
-            aria-expanded={hint}
-            onClick={() => setHint(!hint)}
+            className="back dailyHint"
+            aria-expanded={showHint}
+            onClick={() => setShowHint((visible) => !visible)}
           >
-            <Lightbulb size={18} />
-            {hint ? "Скрыть подсказку" : "Подсказка"}
+            <Lightbulb size={18} /> {showHint ? "Скрыть подсказку" : "Подсказка"}
           </button>
-          {hint && <p>{tip}</p>}
-        </form>
+          {showHint && <p className="dailyHintText">{activeTask.hint}</p>}
+          <button
+            type="button"
+            className="back dailyReveal"
+            onClick={onReveal}
+          >
+            Открыть решение — награда сгорит
+          </button>
+        </section>
+      )}
+
+      {challenge && challenge.status !== "active" && (
+        <section className="dailyCooldown panel" role="status">
+          {remaining > 0 ? <Timer /> : challenge.status === "completed" ? <Check /> : <Lightbulb />}
+          <div>
+            <h2>{challenge.status === "completed" ? "Задание дня выполнено!" : "Решение открыто"}</h2>
+            <p>
+              {challenge.status === "completed"
+                ? taskCount
+                  ? `Пройдено ${taskCount} задания. Начислено 125 XP.`
+                  : "Предыдущее задание выполнено. Начислено 125 XP."
+                : "Решение открыто — за это задание XP не начислены."}{" "}
+              {remaining > 0
+                ? <>Следующее задание будет доступно через <strong>{hours} ч {minutes} мин</strong>.</>
+                : "Теперь можно выбрать язык и получить новое задание."}
+            </p>
+          </div>
+        </section>
+      )}
+
+      {challenge?.status === "revealed" && activeTask && (
+        <section className="dailySolution panel" aria-label="Решение задания">
+          <h3>Решение задания {challenge.taskIndex + 1}</h3>
+          <pre>{activeTask.solution}</pre>
+          <p>{activeTask.hint}</p>
+        </section>
+      )}
+
+      {canStart && (
+        <section className="dailyStart panel">
+          <label htmlFor="daily-language">Выбери язык программирования</label>
+          <div className="entry">
+            <select
+              id="daily-language"
+              value={courseIndex}
+              onChange={(event) => setCourseIndex(Number(event.target.value))}
+            >
+              {courses.map((item, index) => (
+                <option key={item.name} value={index}>{item.name}</option>
+              ))}
+            </select>
+            <button className="primary" onClick={() => onIssue(courseIndex)}>
+              Получить задания <ArrowRight size={18} />
+            </button>
+          </div>
+          <p>Будет случайно выбрано от 2 до 4 заданий. Все нужно решить кодом, чтобы получить 125 XP. Разбор можно открыть, но тогда награда сгорит; новый набор — через 24 часа.</p>
+        </section>
       )}
     </div>
   );

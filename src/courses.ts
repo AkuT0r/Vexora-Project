@@ -4,6 +4,7 @@ import {
   frontendTopics,
   newTracks,
   sqlTopics,
+  deepTopics,
 } from "./curriculum";
 
 const starterCourses = [
@@ -36,6 +37,7 @@ function extendStarter(index: number, topics: typeof coreTopics, family: string)
     lessons: [
       ...starter.lessons,
       ...buildLessons(topics, { name: starter.name, family }, starter.lessons.length),
+      ...buildLessons(deepTopics, { name: starter.name, family }, starter.lessons.length + topics.length),
     ],
   };
 }
@@ -43,11 +45,25 @@ function extendStarter(index: number, topics: typeof coreTopics, family: string)
 export const courses = [
   extendStarter(0, coreTopics.slice(4), "python"),
   extendStarter(1, coreTopics.slice(4), "javascript"),
-  extendStarter(2, frontendTopics, "web"),
-  extendStarter(3, sqlTopics, "sql"),
+  {
+    ...starterCourses[2],
+    lessons: [
+      ...starterCourses[2].lessons,
+      ...buildLessons(frontendTopics, { name: starterCourses[2].name, family: "web" }, 4),
+      ...buildLessons(deepTopics, { name: starterCourses[2].name, family: "web" }, 4 + frontendTopics.length),
+    ],
+  },
+  {
+    ...starterCourses[3],
+    lessons: [
+      ...starterCourses[3].lessons,
+      ...buildLessons(sqlTopics, { name: starterCourses[3].name, family: "sql" }, 4),
+      ...buildLessons(deepTopics, { name: starterCourses[3].name, family: "sql" }, 4 + sqlTopics.length),
+    ],
+  },
   ...newTracks.map((track) => ({
     ...track,
-    lessons: buildLessons(coreTopics, track),
+    lessons: [...buildLessons(coreTopics, track), ...buildLessons(deepTopics, track, coreTopics.length)],
   })),
 ];
 

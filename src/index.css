@@ -1968,3 +1968,158 @@ pre {
   color: #ff9a70;
   flex: none;
 }
+
+/* ——— Большая библиотека уроков ——— */
+.practice-search {
+  width: min(100%, 650px);
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  margin: 24px 0;
+  padding: 0 16px;
+  border: 1px solid #393b5d;
+  border-radius: 14px;
+  background: #131526;
+  color: #b9a5ff;
+}
+.practice-search:focus-within {
+  border-color: #a889ff;
+  box-shadow: 0 0 0 3px #a889ff24;
+}
+.practice-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #f4f1ff;
+  font: inherit;
+}
+.practice-search input::placeholder {
+  color: #787d9f;
+}
+.practice-courses {
+  display: grid;
+  gap: 12px;
+}
+.practice-course {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: #111324;
+}
+.practice-course > summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 17px 20px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.practice-course > summary > span {
+  color: #f0edff;
+}
+.practice-course > summary small {
+  display: flex;
+  color: #989bb7;
+  font-size: 12px;
+  font-weight: 650;
+  text-align: right;
+}
+.practice-course[open] > summary {
+  border-bottom: 1px solid var(--line);
+  background: #17182c;
+}
+.practice-list {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+}
+.practice-list .row {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 13px 14px;
+  border-radius: 10px;
+  gap: 11px;
+}
+.practice-list .row span {
+  flex: 1;
+  text-align: left;
+}
+.practice-empty {
+  padding: 20px;
+  border: 1px dashed #393b5d;
+  border-radius: 14px;
+}
+@media (max-width: 735px) {
+  .practice-course > summary {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+    padding: 15px;
+  }
+  .practice-course > summary small {
+    text-align: left;
+  }
+  .practice-list {
+    padding: 7px;
+  }
+}
+.course-mark {
+  display: grid;
+  place-items: center;
+  width: 63%;
+  aspect-ratio: 1;
+  border: 1px solid #b59aff80;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #7151d8, #34245f);
+  color: #f7f2ff;
+  font-family: "Unbounded Variable", sans-serif;
+  font-size: clamp(12px, 1.3vw, 20px);
+  font-weight: 800;
+  letter-spacing: -0.08em;
+}
+.practice-course > summary svg {
+  flex: none;
+  color: #a98aff;
+  transition: transform 0.2s;
+}
+@media (max-width: 735px) {
+  .practice-course > summary svg {
+    align-self: flex-end;
+    margin-top: -27px;
+  }
+}
+.heading-title {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+.catalog-count {
+  display: inline-flex;
+  padding: 6px 11px;
+  border: 1px solid #33334f;
+  border-radius: 999px;
+  background: #131526;
+  color: #aaa4c6;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+@media (max-width: 735px) {
+  .heading-title {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .catalog-count {
+    margin-left: 33px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 10px;
+  }
+}

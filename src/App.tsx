@@ -16,11 +16,12 @@ import {
   Database,
   Swords,
   Gamepad2,
+  Search,
 } from "lucide-react";
 import { FaPython, FaHtml5 } from "react-icons/fa";
 import { SiJavascript } from "react-icons/si";
 import { Daily, Week, dateKey as day } from "./Daily";
-import { courses } from "./courses";
+import { courses, lessonCount } from "./courses";
 import { Games } from "./Games";
 import { Logo, LogoMark } from "./Logo";
 
@@ -137,7 +138,8 @@ function App() {
   const [page, setPage] = useState(route),
     [loading, load] = useState(false),
     [menu, setMenu] = useState(""),
-    [answer, choose] = useState("");
+    [answer, choose] = useState(""),
+    [practiceQuery, setPracticeQuery] = useState("");
   const [progress, save] = useState<{
     done: string[];
     days: string[];
@@ -229,23 +231,24 @@ function App() {
   const score = (i: number) =>
     courses[i].lessons.filter((_, k) => done.includes(`lesson/${i}/${k}`))
       .length;
-  const first = (i: number) =>
-    Math.max(
-      0,
-      courses[i].lessons.findIndex(
-        (_, k) => !done.includes(`lesson/${i}/${k}`),
-      ),
+  const first = (i: number) => {
+    const next = courses[i].lessons.findIndex(
+      (_, k) => !done.includes(`lesson/${i}/${k}`),
     );
+    return next < 0 ? 0 : next;
+  };
   function solve(a: string) {
     choose(a);
     if (a === task[4]) record(id);
   }
-  const art = ["python", "javascript", "html", "sql"];
+  const art = courses.map(
+    (_, i) => ["python", "javascript", "html", "sql", "quest", "summit"][i % 6],
+  );
   const last = Number(done.at(-1)?.split("/")[1]);
   const resume =
-    courses[last] && score(last) < 4
+    courses[last] && score(last) < courses[last].lessons.length
       ? last
-      : courses.findIndex((_, i) => score(i) < 4);
+      : courses.findIndex((_, i) => score(i) < courses[i].lessons.length);
   const continuing = done.length > 0 && resume >= 0;
   const questBanner = (
     <div className="scene quest reveal">
@@ -264,6 +267,20 @@ function App() {
       </button>
     </div>
   );
+  const query = practiceQuery.trim().toLocaleLowerCase("ru");
+  const practiceCourses = courses
+    .map((item, index) => ({
+      item,
+      index,
+      lessons: item.lessons
+        .map((lesson, lessonIndex) => ({ lesson, lessonIndex }))
+        .filter(({ lesson }) =>
+          `${item.name} ${lesson[0]} ${lesson[1]}`
+            .toLocaleLowerCase("ru")
+            .includes(query),
+        ),
+    }))
+    .filter(({ lessons }) => lessons.length > 0);
   const nav = links.map((link, i) => (
     <button
       key={link}
@@ -287,7 +304,7 @@ function App() {
   );
   const catalog = (all = false) => (
     <div className="cards">
-      {courses.slice(0, all ? 4 : 3).map((x, i) => {
+      {courses.slice(0, all ? courses.length : 3).map((x, i) => {
         const Logo = logos[i];
         return (
           <button
@@ -301,7 +318,11 @@ function App() {
               style={{ backgroundImage: `url(./${art[i]}.jpg)` }}
             >
               <span className="language">
-                <Logo />
+                {Logo ? (
+                  <Logo />
+                ) : (
+                  <b className="course-mark">{x.name.slice(0, 2).toUpperCase()}</b>
+                )}
               </span>
             </div>
             <div className="info">
@@ -312,8 +333,10 @@ function App() {
               <p>{x.desc}</p>
               <small>
                 <BookOpen size={16} />{" "}
-                {score(i) ? `Пройдено: ${score(i)} из 4` : "4 урока"} <b>•</b>{" "}
-                Начальный уровень
+                {score(i)
+                  ? `Пройдено: ${score(i)} из ${x.lessons.length}`
+                  : `${x.lessons.length} уроков`} <b>•</b>{" "}
+                От основ до практики
               </small>
             </div>
           </button>
@@ -344,7 +367,11 @@ function App() {
   const awards = [
     ["Первый шаг", "Реши первую задачу", xp > 0],
     ["Знаток", "Набери 100 XP", xp >= 100],
-    ["Выпускник", "Заверши один курс", courses.some((_, i) => score(i) === 4)],
+    [
+      "Выпускник",
+      "Заверши один курс",
+      courses.some((_, i) => score(i) === courses[i].lessons.length),
+    ],
     [
       "В ритме",
       "Занимайся 3 дня подряд",
@@ -358,10 +385,10 @@ function App() {
     ],
     [
       "Исследователь",
-      "Попробуй все четыре курса",
+      `Попробуй все ${courses.length} направлений`,
       courses.every((_, i) => score(i) > 0),
     ],
-    ["Мастер кода", "Реши все 16 задач", done.length === 16],
+    ["Мастер кода", `Реши все ${lessonCount} уроков`, done.length >= lessonCount],
     ["Охотник за сокровищами", "Выполни задание дня", quests.length > 0],
     ["Неделя открытий", "Реши 7 заданий дня", quests.length >= 7],
   ];
@@ -405,7 +432,7 @@ function App() {
                 ) : (
                   <>
                     <strong>Мой прогресс · {xp} XP</strong>
-                    <p>Решено задач: {done.length} из 16</p>
+                    <p>Пройдено уроков: {done.length} из {lessonCount}</p>
                     <button onClick={() => go("courses")}>
                       Мои курсы <ChevronRight />
                     </button>
@@ -487,10 +514,15 @@ function App() {
             </section>
             <section className="wrap block">
               <div className="heading">
-                <h2>
-                  <Pixel type="book" />
-                  Популярные курсы
-                </h2>
+                <div className="heading-title">
+                  <h2>
+                    <Pixel type="book" />
+                    Популярные курсы
+                  </h2>
+                  <small className="catalog-count">
+                    {courses.length} направлений · {lessonCount} уроков
+                  </small>
+                </div>
                 <button onClick={() => go("courses")}>
                   Все курсы <ArrowRight size={18} />
                 </button>
@@ -527,7 +559,7 @@ function App() {
                 ],
                 [
                   "Сколько стоит обучение?",
-                  "Все четыре курса и практика бесплатны. Регистрация не нужна.",
+                  "Все направления и практика бесплатны. Регистрация не нужна.",
                 ],
                 [
                   "Где сохраняется мой прогресс?",
@@ -565,8 +597,8 @@ function App() {
               <>
                 <h1>Все курсы</h1>
                 <p>
-                  Выбери направление. Начни с основ или продолжи с места
-                  остановки.
+                  {courses.length} направлений и {lessonCount} уроков: выбери
+                  язык, начни с основ или продолжи с места остановки.
                 </p>
                 {catalog(true)}
               </>
@@ -574,28 +606,59 @@ function App() {
               <>
                 <h1>Практика</h1>
                 <p>
-                  Выбери задачу для тренировки. Решённые задачи можно повторять.
+                  Ищи тему или язык в каталоге из {lessonCount} уроков. Решённые
+                  задачи можно проходить повторно.
                 </p>
                 {questBanner}
-                {courses.map((x, i) => (
-                  <div className="group reveal" key={i}>
-                    <h3>{x.name}</h3>
-                    {x.lessons.map((t, j) => {
-                      const path = `lesson/${i}/${j}`;
-                      return (
-                        <button
-                          key={j}
-                          className="row"
-                          onClick={() => go(path)}
-                        >
-                          {done.includes(path) ? <Check /> : <Swords />}
-                          {t[0]}
-                          <ChevronRight />
-                        </button>
-                      );
-                    })}
-                  </div>
-                ))}
+                <label className="practice-search">
+                  <Search size={19} aria-hidden="true" />
+                  <input
+                    type="search"
+                    value={practiceQuery}
+                    onChange={(event) => setPracticeQuery(event.target.value)}
+                    placeholder="Найти тему или язык: циклы, Python, SQL…"
+                    aria-label="Поиск уроков по теме или языку"
+                  />
+                </label>
+                <div className="practice-courses">
+                  {practiceCourses.map(({ item, index, lessons }) => (
+                    <details
+                      className="practice-course"
+                      key={item.name}
+                      open={!!query}
+                    >
+                      <summary>
+                        <span>{item.name}</span>
+                        <small>
+                          {score(index)} / {item.lessons.length} пройдено ·{" "}
+                          {lessons.length} найдено
+                        </small>
+                        <ChevronDown size={18} aria-hidden="true" />
+                      </summary>
+                      <div className="practice-list">
+                        {lessons.map(({ lesson, lessonIndex }) => {
+                          const path = `lesson/${index}/${lessonIndex}`;
+                          return (
+                            <button
+                              key={lessonIndex}
+                              className="row"
+                              onClick={() => go(path)}
+                            >
+                              {done.includes(path) ? <Check /> : <Swords />}
+                              <span>{lesson[0]}</span>
+                              <ChevronRight />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </details>
+                  ))}
+                  {practiceCourses.length === 0 && (
+                    <p className="practice-empty" role="status">
+                      Ничего не найдено. Попробуй изменить запрос.
+                    </p>
+                  )}
+                </div>
               </>
             ) : section === "awards" ? (
               <>
@@ -627,7 +690,7 @@ function App() {
               <div className="lesson">
                 {back("course/" + ci, course.name)}
                 <small>
-                  Урок {li + 1} из 4 ·{" "}
+                  Урок {li + 1} из {course.lessons.length} ·{" "}
                   {done.includes(id) ? "Пройдено" : "+25 XP"}
                 </small>
                 <h1>{task[0]}</h1>
@@ -666,13 +729,15 @@ function App() {
                         className="primary"
                         onClick={() =>
                           go(
-                            li === 3
+                            li === course.lessons.length - 1
                               ? "course/" + ci
                               : `lesson/${ci}/${li + 1}`,
                           )
                         }
                       >
-                        {li === 3 ? "К программе курса" : "Следующий урок"}{" "}
+                        {li === course.lessons.length - 1
+                          ? "К программе курса"
+                          : "Следующий урок"}{" "}
                         <ArrowRight />
                       </button>
                     ) : (
@@ -692,13 +757,13 @@ function App() {
                 >
                   <h1>{course.name}</h1>
                   <p>
-                    {course.desc} Пройдено: {score(ci)} из 4.
+                    {course.desc} Пройдено: {score(ci)} из {course.lessons.length}.
                   </p>
                   <button
                     className="primary"
                     onClick={() => go(`lesson/${ci}/${first(ci)}`)}
                   >
-                    {score(ci) === 4
+                    {score(ci) === course.lessons.length
                       ? "Повторить курс"
                       : score(ci)
                         ? "Продолжить"
@@ -717,7 +782,7 @@ function App() {
                       {done.includes(`lesson/${ci}/${j}`) ? (
                         <Check />
                       ) : (
-                        `0${j + 1}`
+                        String(j + 1).padStart(2, "0")
                       )}{" "}
                       {t[0]}
                       <ChevronRight />

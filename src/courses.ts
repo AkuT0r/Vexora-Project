@@ -1,4 +1,12 @@
-export const courses = [
+import {
+  buildLessons,
+  coreTopics,
+  frontendTopics,
+  newTracks,
+  sqlTopics,
+} from "./curriculum";
+
+const starterCourses = [
  {name:'Python',desc:'Научись работать с данными и автоматизировать задачи.',lessons:[
  ['Первая программа','print() выводит значение на экран. Текст нужно заключить в кавычки.','print("Привет")','Что появится на экране?','Привет','"Привет"','print','Кавычки обозначают границы строки и не выводятся.'],
  ['Переменные','Переменная хранит значение. Знак = присваивает ей новое значение.','xp = 10\nxp = xp + 5\nprint(xp)','Сколько очков у героя?','15','5','10','Второе присваивание заменяет 10 на 10 + 5.'],
@@ -20,3 +28,27 @@ export const courses = [
  ['Сортировка','ORDER BY сортирует строки. DESC означает убывание, ASC — возрастание.','SELECT xp FROM heroes ORDER BY xp DESC;','Какое из трёх значений будет первым?','80','20','40','При убывании первым идёт максимум.'],
  ['Подсчёт','COUNT(*) считает число строк, соответствующих условиям.','SELECT COUNT(*) FROM heroes;','В таблице 5 героев. Что вернёт запрос?','5','0','Все имена','Результат — одно число, количество записей.']]}
 ];
+
+function extendStarter(index: number, topics: typeof coreTopics, family: string) {
+  const starter = starterCourses[index];
+  return {
+    ...starter,
+    lessons: [
+      ...starter.lessons,
+      ...buildLessons(topics, { name: starter.name, family }, starter.lessons.length),
+    ],
+  };
+}
+
+export const courses = [
+  extendStarter(0, coreTopics.slice(4), "python"),
+  extendStarter(1, coreTopics.slice(4), "javascript"),
+  extendStarter(2, frontendTopics, "web"),
+  extendStarter(3, sqlTopics, "sql"),
+  ...newTracks.map((track) => ({
+    ...track,
+    lessons: buildLessons(coreTopics, track),
+  })),
+];
+
+export const lessonCount = courses.reduce((sum, course) => sum + course.lessons.length, 0);

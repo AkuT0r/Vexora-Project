@@ -32,6 +32,7 @@ const files = [
   "src/App.tsx",
   "src/index.css",
   "src/courses.ts",
+  "src/curriculum.ts",
   "src/utils/cn.ts",
   "src/Logo.tsx",
   "src/Mascot.tsx",

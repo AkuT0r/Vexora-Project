@@ -12,17 +12,23 @@ import {
   Trophy,
   GraduationCap,
   ChevronRight,
-  RotateCw,
   Database,
   Swords,
+  Gamepad2,
+  Search,
 } from "lucide-react";
 import { FaPython, FaHtml5 } from "react-icons/fa";
 import { SiJavascript } from "react-icons/si";
-import { Daily, Week, dateKey as day } from "./Daily";
-import { courses } from "./courses";
+import { Daily, Week, dateKey as day, type DailyChallenge } from "./Daily";
+import { courses, lessonCount } from "./courses";
+import { Games } from "./Games";
+import { Logo } from "./Logo";
+import { createDailyTasks } from "./dailyCoding";
+import { DocumentationHub, DocumentationLinks } from "./Documentation";
+import { explainCodeLine } from "./utils/explainCode";
 
-const links = ["Главная", "Курсы", "Практика", "Достижения"];
-const paths = ["home", "courses", "practice", "awards"];
+const links = ["Главная", "Курсы", "Практика", "Игры", "Достижения"];
+const paths = ["home", "courses", "practice", "games", "awards"];
 const logos = [FaPython, SiJavascript, FaHtml5, Database];
 const tips = [
   [
@@ -30,12 +36,12 @@ const tips = [
     "Начни с Python для работы с данными или с HTML и CSS для создания сайтов. Для каждого курса достаточно браузера.",
   ],
   [
-    "Решай задачи",
-    "Прочитай короткую теорию и разбери пример. Выбери ответ и проверь себя. Ошибаться можно сколько угодно.",
+    "Изучай темы",
+    "Изучай понятие, разбирай пример кода и пояснение. Уроки оформлены как короткая техническая документация.",
   ],
   [
     "Получай награды",
-    "За первый правильный ответ в уроке ты получаешь 25 XP, за задание дня — ещё 50 XP. Возвращайся каждый день, чтобы продлить серию и открыть достижения.",
+    "Отметь изученный урок и получи 25 XP. За полный набор из 2–4 заданий дня дают 125 XP; новая попытка доступна раз в 24 часа.",
   ],
 ];
 const icons = [GraduationCap, CodeXml, Trophy];
@@ -132,21 +138,56 @@ function Pixel({ type = "alien" }: { type?: string }) {
 const route = () => location.hash.slice(1) || "home";
 function App() {
   const [page, setPage] = useState(route),
-    [loading, load] = useState(false),
     [menu, setMenu] = useState(""),
-    [answer, choose] = useState("");
+    [practiceQuery, setPracticeQuery] = useState("");
   const [progress, save] = useState<{
     done: string[];
     days: string[];
     quests?: string[];
-  }>(() =>
-    JSON.parse(localStorage.getItem("vexora-v1") || '{"done":[],"days":[]}'),
-  );
-  const { done, days, quests = [] } = progress,
-    xp = done.length * 25 + quests.length * 50;
+    dailyTaskRewards?: number[];
+    dailyChallenge?: DailyChallenge;
+  }>(() => {
+    const saved = JSON.parse(
+      localStorage.getItem("vexora-v1") || '{"done":[],"days":[]}',
+    ) as {
+      done: string[];
+      days: string[];
+      quests?: string[];
+      dailyTaskRewards?: number[];
+      dailyChallenge?: DailyChallenge;
+    };
+    const previousChallenge = saved.dailyChallenge as
+      | (DailyChallenge & { lessonIndex?: number })
+      | undefined;
+    if (previousChallenge && !Array.isArray(previousChallenge.tasks)) {
+      const shouldForfeit = previousChallenge.status === "active";
+      saved.dailyChallenge = {
+        ...previousChallenge,
+        tasks: [],
+        taskIndex: 0,
+        status: shouldForfeit ? "revealed" : previousChallenge.status,
+        finishedAt: shouldForfeit
+          ? Date.now()
+          : previousChallenge.finishedAt ?? Date.now(),
+      };
+    }
+    return saved;
+  });
+  const {
+    done,
+    days,
+    quests = [],
+    dailyTaskRewards = [],
+    dailyChallenge,
+  } = progress,
+    xp = done.length * 25 + quests.length * 50 + dailyTaskRewards.length * 125;
   const [today, setToday] = useState(() => day());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const tick = () => setToday(day());
+    const tick = () => {
+      setToday(day());
+      setNow(Date.now());
+    };
     const t = setInterval(tick, 15000);
     window.addEventListener("focus", tick);
     return () => {
@@ -154,38 +195,82 @@ function App() {
       window.removeEventListener("focus", tick);
     };
   }, []);
-  const cleared = quests.includes(today);
-  function record(lesson?: string) {
+  const dailyCooldownUntil = (dailyChallenge?.finishedAt || 0) + 24 * 60 * 60 * 1000;
+  const dailyLocked =
+    dailyChallenge?.status === "active" ||
+    (!!dailyChallenge?.finishedAt && now < dailyCooldownUntil);
+  const cleared = dailyChallenge?.status === "completed" && dailyLocked;
+  const revealedWithoutReward = dailyChallenge?.status === "revealed" && dailyLocked;
+  function persist(next: typeof progress) {
+    save(next);
+    localStorage.setItem("vexora-v1", JSON.stringify(next));
+  }
+  function record(lesson: string) {
     if (today !== day()) {
       setToday(day());
       return;
     }
-    const next = {
-      done: lesson ? Array.from(new Set([...done, lesson])) : done,
+    persist({
+      ...progress,
+      done: Array.from(new Set([...done, lesson])),
       days: Array.from(new Set([...days, today])),
-      quests: lesson ? quests : Array.from(new Set([...quests, today])),
-    };
-    save(next);
-    localStorage.setItem("vexora-v1", JSON.stringify(next));
+    });
+  }
+  function issueDailyTask(courseIndex: number) {
+    const current = progress.dailyChallenge;
+    const now = Date.now();
+    if (
+      current?.status === "active" ||
+      (current?.finishedAt && now < current.finishedAt + 24 * 60 * 60 * 1000)
+    ) return;
+    const selectedCourse = courses[courseIndex];
+    if (!selectedCourse) return;
+    persist({
+      ...progress,
+      dailyChallenge: {
+        courseIndex,
+        tasks: createDailyTasks(courseIndex),
+        taskIndex: 0,
+        issuedAt: now,
+        status: "active",
+      },
+    });
+  }
+  function finishDailyTask(status: "completed" | "revealed") {
+    const current = progress.dailyChallenge;
+    if (!current || current.status !== "active") return;
+    const now = Date.now();
+    persist({
+      ...progress,
+      dailyChallenge: { ...current, status, finishedAt: now },
+      ...(status === "completed"
+        ? {
+            dailyTaskRewards: [...dailyTaskRewards, now],
+            days: Array.from(new Set([...days, day()])),
+          }
+        : {}),
+    });
+  }
+  function completeDailyTaskStep() {
+    const current = progress.dailyChallenge;
+    if (!current || current.status !== "active" || !current.tasks.length) return;
+    if (current.taskIndex + 1 < current.tasks.length) {
+      persist({
+        ...progress,
+        dailyChallenge: { ...current, taskIndex: current.taskIndex + 1 },
+      });
+    } else {
+      finishDailyTask("completed");
+    }
   }
   let streak = 0;
   const start = days.includes(day()) ? 0 : 1;
   while (days.includes(day(streak + start))) streak++;
   useEffect(() => {
-    let timer: number;
     function change() {
       setMenu("");
-      load(true);
-      clearTimeout(timer);
-      timer = window.setTimeout(
-        () => {
-          setPage(route());
-          choose("");
-          window.scrollTo(0, 0);
-          load(false);
-        },
-        matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 620,
-      );
+      setPage(route());
+      window.scrollTo(0, 0);
     }
     function esc(e: KeyboardEvent) {
       if (e.key === "Escape") setMenu("");
@@ -193,7 +278,6 @@ function App() {
     window.addEventListener("hashchange", change);
     window.addEventListener("keydown", esc);
     return () => {
-      clearTimeout(timer);
       window.removeEventListener("hashchange", change);
       window.removeEventListener("keydown", esc);
     };
@@ -226,48 +310,71 @@ function App() {
   const score = (i: number) =>
     courses[i].lessons.filter((_, k) => done.includes(`lesson/${i}/${k}`))
       .length;
-  const first = (i: number) =>
-    Math.max(
-      0,
-      courses[i].lessons.findIndex(
-        (_, k) => !done.includes(`lesson/${i}/${k}`),
-      ),
+  const first = (i: number) => {
+    const next = courses[i].lessons.findIndex(
+      (_, k) => !done.includes(`lesson/${i}/${k}`),
     );
-  function solve(a: string) {
-    choose(a);
-    if (a === task[4]) record(id);
-  }
-  const art = ["python", "javascript", "html", "sql"];
+    return next < 0 ? 0 : next;
+  };
+  const art = courses.map(
+    (_, i) => ["python", "javascript", "html", "sql", "quest", "summit"][i % 6],
+  );
   const last = Number(done.at(-1)?.split("/")[1]);
   const resume =
-    courses[last] && score(last) < 4
+    courses[last] && score(last) < courses[last].lessons.length
       ? last
-      : courses.findIndex((_, i) => score(i) < 4);
+      : courses.findIndex((_, i) => score(i) < courses[i].lessons.length);
   const continuing = done.length > 0 && resume >= 0;
   const questBanner = (
     <div className="scene quest reveal">
       <small>
-        <Pixel type="bolt" /> {cleared ? "Награда получена" : "+50 XP"}
+        <Pixel type="bolt" />
+        {cleared
+          ? "Награда получена"
+          : revealedWithoutReward
+            ? "Решение открыто · без награды"
+            : "+125 XP"}
       </small>
       <h2>Задание дня</h2>
       <p>
         {cleared
-          ? "Задача решена. Возвращайся завтра!"
-          : "Прочитай код и вычисли результат без запуска программы."}
+          ? "Верное решение! Новое задание будет доступно через 24 часа."
+          : revealedWithoutReward
+            ? "Решение просмотрено. Следующее задание откроется через 24 часа."
+            : "Выбери язык и получи случайную задачу. За решение — в 5 раз больше опыта, чем за урок."}
       </p>
       <button className="primary" onClick={() => go("daily")}>
-        {cleared ? "Разбор решения" : "Решить задачу"}
+        {cleared || revealedWithoutReward
+          ? "Посмотреть статус"
+          : dailyChallenge?.status === "active"
+            ? "Продолжить задачу"
+            : "Выбрать язык"}
         <ArrowRight size={18} />
       </button>
     </div>
   );
+  const query = practiceQuery.trim().toLocaleLowerCase("ru");
+  const practiceCourses = courses
+    .map((item, index) => ({
+      item,
+      index,
+      lessons: item.lessons
+        .map((lesson, lessonIndex) => ({ lesson, lessonIndex }))
+        .filter(({ lesson }) =>
+          `${item.name} ${lesson[0]} ${lesson[1]}`
+            .toLocaleLowerCase("ru")
+            .includes(query),
+        ),
+    }))
+    .filter(({ lessons }) => lessons.length > 0);
   const nav = links.map((link, i) => (
     <button
       key={link}
       className={
         page === paths[i] ||
         (i === 1 && course) ||
-        (i === 2 && page === "daily")
+        (i === 2 && page === "daily") ||
+        (i === 3 && section === "games")
           ? "active"
           : ""
       }
@@ -278,13 +385,12 @@ function App() {
   ));
   const brand = (
     <button className="brand" onClick={() => go("home")}>
-      <Pixel />
-      VEXORA
+      <Logo />
     </button>
   );
   const catalog = (all = false) => (
     <div className="cards">
-      {courses.slice(0, all ? 4 : 3).map((x, i) => {
+      {courses.slice(0, all ? courses.length : 3).map((x, i) => {
         const Logo = logos[i];
         return (
           <button
@@ -298,7 +404,11 @@ function App() {
               style={{ backgroundImage: `url(./${art[i]}.jpg)` }}
             >
               <span className="language">
-                <Logo />
+                {Logo ? (
+                  <Logo />
+                ) : (
+                  <b className="course-mark">{x.name.slice(0, 2).toUpperCase()}</b>
+                )}
               </span>
             </div>
             <div className="info">
@@ -309,8 +419,10 @@ function App() {
               <p>{x.desc}</p>
               <small>
                 <BookOpen size={16} />{" "}
-                {score(i) ? `Пройдено: ${score(i)} из 4` : "4 урока"} <b>•</b>{" "}
-                Начальный уровень
+                {score(i)
+                  ? `Пройдено: ${score(i)} из ${x.lessons.length}`
+                  : `${x.lessons.length} уроков`} <b>•</b>{" "}
+                От основ до практики
               </small>
             </div>
           </button>
@@ -338,10 +450,15 @@ function App() {
       {t}
     </button>
   );
+  const dailySetCount = quests.length + dailyTaskRewards.length;
   const awards = [
     ["Первый шаг", "Реши первую задачу", xp > 0],
     ["Знаток", "Набери 100 XP", xp >= 100],
-    ["Выпускник", "Заверши один курс", courses.some((_, i) => score(i) === 4)],
+    [
+      "Выпускник",
+      "Заверши один курс",
+      courses.some((_, i) => score(i) === courses[i].lessons.length),
+    ],
     [
       "В ритме",
       "Занимайся 3 дня подряд",
@@ -355,12 +472,36 @@ function App() {
     ],
     [
       "Исследователь",
-      "Попробуй все четыре курса",
+      `Попробуй все ${courses.length} направлений`,
       courses.every((_, i) => score(i) > 0),
     ],
-    ["Мастер кода", "Реши все 16 задач", done.length === 16],
-    ["Охотник за сокровищами", "Выполни задание дня", quests.length > 0],
-    ["Неделя открытий", "Реши 7 заданий дня", quests.length >= 7],
+    ["Мастер кода", `Реши все ${lessonCount} уроков`, done.length >= lessonCount],
+    [
+      "Охотник за сокровищами",
+      "Выполни задание дня",
+      quests.length + dailyTaskRewards.length > 0,
+    ],
+    [
+      "Неделя открытий",
+      "Реши 7 заданий дня",
+      dailySetCount >= 7,
+    ],
+    ...courses.map((item, index) => [
+      `${item.name}: мастер`,
+      `Полностью изучи курс «${item.name}» — ${item.lessons.length} уроков`,
+      score(index) === item.lessons.length,
+    ]),
+    ...[
+      [3, "Первые серии", "Выполни 3 задания дня"],
+      [10, "Постоянная практика", "Выполни 10 заданий дня"],
+      [30, "Марафон кода", "Выполни 30 заданий дня"],
+      [50, "Неутомимый практик", "Выполни 50 заданий дня"],
+      [100, "Легенда ежедневного кода", "Выполни 100 заданий дня"],
+    ].map(([count, title, description]) => [
+      title,
+      description,
+      dailySetCount >= Number(count),
+    ]),
   ];
   return (
     <>
@@ -402,7 +543,7 @@ function App() {
                 ) : (
                   <>
                     <strong>Мой прогресс · {xp} XP</strong>
-                    <p>Решено задач: {done.length} из 16</p>
+                    <p>Пройдено уроков: {done.length} из {lessonCount}</p>
                     <button onClick={() => go("courses")}>
                       Мои курсы <ChevronRight />
                     </button>
@@ -446,7 +587,7 @@ function App() {
                     <path fill="#552549" d="M0 6h16v2H0z" />
                     <path fill="#ffe88c" d="M6 5h4v5H6zM2 1h12v1H2z" />
                   </svg>{" "}
-                  Задание дня <span>{cleared ? "Выполнено" : "+50 XP"}</span>
+                  Задание дня <span>{cleared ? "Выполнено" : revealedWithoutReward ? "Без награды" : dailyChallenge?.status === "active" ? "Продолжить" : "+125 XP"}</span>
                   <ChevronRight size={16} />
                 </button>
                 <h1>
@@ -459,8 +600,8 @@ function App() {
                   </span>
                 </h1>
                 <p>
-                  Осваивай программирование с нуля, решай задачи
-                  <br className="wide" /> и прокачивай навыки в игровом формате.
+                  Осваивай программирование с нуля. Решай задачи,
+                  <br className="wide" /> получай опыт и открывай достижения.
                 </p>
                 <div className="actions">
                   <button
@@ -484,15 +625,36 @@ function App() {
             </section>
             <section className="wrap block">
               <div className="heading">
-                <h2>
-                  <Pixel type="book" />
-                  Популярные курсы
-                </h2>
+                <div className="heading-title">
+                  <h2>
+                    <Pixel type="book" />
+                    Популярные курсы
+                  </h2>
+                  <small className="catalog-count">
+                    {courses.length} направлений · {lessonCount} уроков
+                  </small>
+                </div>
                 <button onClick={() => go("courses")}>
                   Все курсы <ArrowRight size={18} />
                 </button>
               </div>
               {catalog()}
+            </section>
+            <section className="wrap block">
+              <div className="scene games-scene reveal">
+                <small>
+                  <Gamepad2 size={17} /> Мини-игры
+                </small>
+                <h2>Смотри, как выполняется код</h2>
+                <p>
+                  В четырёх мини-играх ты исследуешь алгоритмы, шаг за шагом
+                  запускаешь код, находишь баги и понимаешь, как программа
+                  приходит к результату.
+                </p>
+                <button className="primary" onClick={() => go("games")}>
+                  Играть <ArrowRight size={20} />
+                </button>
+              </div>
             </section>
             <section className="wrap block">{questBanner}</section>
             <section className="wrap block reveal">
@@ -504,11 +666,11 @@ function App() {
               {[
                 [
                   "Нужен ли опыт в программировании?",
-                  "Нет. Каждый курс начинается с основ. В каждом уроке есть пример и объяснение, а после ошибки можно попробовать ещё раз.",
+                  "Нет. Каждый курс начинается с основ. Урок — это короткая документационная статья с понятием, примером кода и подробным разбором."
                 ],
                 [
                   "Сколько стоит обучение?",
-                  "Все четыре курса и практика бесплатны. Регистрация не нужна.",
+                  "Все направления и практика бесплатны. Регистрация не нужна.",
                 ],
                 [
                   "Где сохраняется мой прогресс?",
@@ -535,19 +697,18 @@ function App() {
               <>
                 {back("practice", "Практика")}
                 <Daily
-                  key={today}
-                  today={today}
-                  completed={cleared}
-                  complete={() => record()}
-                  go={go}
+                  challenge={dailyChallenge}
+                  onIssue={issueDailyTask}
+                  onTaskComplete={completeDailyTaskStep}
+                  onReveal={() => finishDailyTask("revealed")}
                 />
               </>
             ) : section === "courses" ? (
               <>
                 <h1>Все курсы</h1>
                 <p>
-                  Выбери направление. Начни с основ или продолжи с места
-                  остановки.
+                  {courses.length} направлений и {lessonCount} уроков: выбери
+                  язык, начни с основ или продолжи с места остановки.
                 </p>
                 {catalog(true)}
               </>
@@ -555,28 +716,60 @@ function App() {
               <>
                 <h1>Практика</h1>
                 <p>
-                  Выбери задачу для тренировки. Решённые задачи можно повторять.
+                  Ищи тему или язык в каталоге из {lessonCount} уроков. Открывай
+                  пояснения в формате документации и отмечай изученные темы.
                 </p>
                 {questBanner}
-                {courses.map((x, i) => (
-                  <div className="group reveal" key={i}>
-                    <h3>{x.name}</h3>
-                    {x.lessons.map((t, j) => {
-                      const path = `lesson/${i}/${j}`;
-                      return (
-                        <button
-                          key={j}
-                          className="row"
-                          onClick={() => go(path)}
-                        >
-                          {done.includes(path) ? <Check /> : <Swords />}
-                          {t[0]}
-                          <ChevronRight />
-                        </button>
-                      );
-                    })}
-                  </div>
-                ))}
+                <DocumentationHub go={go} />
+                <label className="practice-search">
+                  <Search size={19} aria-hidden="true" />
+                  <input
+                    type="search"
+                    value={practiceQuery}
+                    onChange={(event) => setPracticeQuery(event.target.value)}
+                    placeholder="Найти тему или язык: циклы, Python, SQL…"
+                    aria-label="Поиск уроков по теме или языку"
+                  />
+                </label>
+                <div className="practice-courses">
+                  {practiceCourses.map(({ item, index, lessons }) => (
+                    <details
+                      className="practice-course"
+                      key={item.name}
+                      open={!!query}
+                    >
+                      <summary>
+                        <span>{item.name}</span>
+                        <small>
+                          {score(index)} / {item.lessons.length} пройдено ·{" "}
+                          {lessons.length} найдено
+                        </small>
+                        <ChevronDown size={18} aria-hidden="true" />
+                      </summary>
+                      <div className="practice-list">
+                        {lessons.map(({ lesson, lessonIndex }) => {
+                          const path = `lesson/${index}/${lessonIndex}`;
+                          return (
+                            <button
+                              key={lessonIndex}
+                              className="row"
+                              onClick={() => go(path)}
+                            >
+                              {done.includes(path) ? <Check /> : <Swords />}
+                              <span>{lesson[0]}</span>
+                              <ChevronRight />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </details>
+                  ))}
+                  {practiceCourses.length === 0 && (
+                    <p className="practice-empty" role="status">
+                      Ничего не найдено. Попробуй изменить запрос.
+                    </p>
+                  )}
+                </div>
               </>
             ) : section === "awards" ? (
               <>
@@ -602,66 +795,65 @@ function App() {
                   ))}
                 </div>
               </>
-            ) : task ? (
-              <div className="lesson">
+            ) : section === "games" ? (
+              <Games page={c} go={go} />
+            ) : task && course ? (
+              <article className="documentationLesson lesson">
                 {back("course/" + ci, course.name)}
-                <small>
-                  Урок {li + 1} из 4 ·{" "}
-                  {done.includes(id) ? "Пройдено" : "+25 XP"}
-                </small>
+                <div className="docLessonMeta">
+                  <small>{course.name} · документация</small>
+                  <small>Урок {li + 1} из {course.lessons.length}</small>
+                  <small>{done.includes(id) ? "Изучено" : "+25 XP за завершение"}</small>
+                </div>
                 <h1>{task[0]}</h1>
-                <p>{task[1]}</p>
-                <pre>{task[2]}</pre>
-                <h3>{task[3]}</h3>
-                {[0, 1, 2].map((k) => {
-                  const a = task[4 + ((k + ci + li + 2) % 3)];
-                  return (
-                    <button
-                      key={a}
-                      disabled={!!answer}
-                      onClick={() => solve(a)}
-                      className={
-                        "row " +
-                        (answer === a
-                          ? a === task[4]
-                            ? "correct"
-                            : "wrong"
-                          : "")
-                      }
-                    >
-                      {a}
-                    </button>
-                  );
-                })}
-                {answer && (
-                  <div className="feedback" role="status">
-                    <p>
-                      {answer === task[4]
-                        ? "Верно! " + task[7]
-                        : "Пока неверно. Ещё раз посмотри на пример."}
-                    </p>
-                    {answer === task[4] ? (
-                      <button
-                        className="primary"
-                        onClick={() =>
-                          go(
-                            li === 3
-                              ? "course/" + ci
-                              : `lesson/${ci}/${li + 1}`,
-                          )
-                        }
-                      >
-                        {li === 3 ? "К программе курса" : "Следующий урок"}{" "}
-                        <ArrowRight />
-                      </button>
-                    ) : (
-                      <button className="secondary" onClick={() => choose("")}>
-                        Ещё раз <RotateCw size={18} />
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
+                <section className="docSection">
+                  <h2>Понятие</h2>
+                  <p>{task[1]}</p>
+                </section>
+                <section className="docSection">
+                  <h2>Пример на {course.name}</h2>
+                  <pre>{task[2]}</pre>
+                </section>
+                <section className="docSection">
+                  <h2>Построчный разбор</h2>
+                  <ol className="docCodeNotes">
+                    {task[2].split("\n").map((line, index) => (
+                      <li key={index}>
+                        <code>{line || " "}</code>
+                        <span>{explainCodeLine(line)}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+                <section className="docExplanation">
+                  <h2>Итог</h2>
+                  <p>{task[7]}</p>
+                </section>
+                <DocumentationLinks courseIndex={ci} />
+                <div className="docLessonActions">
+                  <button
+                    className="primary"
+                    disabled={done.includes(id)}
+                    onClick={() => record(id)}
+                  >
+                    {done.includes(id) ? "Урок изучен" : "Отметить как изученное · +25 XP"}
+                    {done.includes(id) ? <Check /> : <ArrowRight />}
+                  </button>
+                  <button
+                    className="secondary"
+                    onClick={() =>
+                      go(
+                        li === course.lessons.length - 1
+                          ? "course/" + ci
+                          : `lesson/${ci}/${li + 1}`,
+                      )
+                    }
+                  >
+                    {li === course.lessons.length - 1 ? "К программе курса" : "Следующий урок"}
+                    <ArrowRight />
+                  </button>
+                </div>
+              </article>
             ) : course ? (
               <>
                 {back("courses", "Все курсы")}
@@ -671,13 +863,13 @@ function App() {
                 >
                   <h1>{course.name}</h1>
                   <p>
-                    {course.desc} Пройдено: {score(ci)} из 4.
+                    {course.desc} Пройдено: {score(ci)} из {course.lessons.length}.
                   </p>
                   <button
                     className="primary"
                     onClick={() => go(`lesson/${ci}/${first(ci)}`)}
                   >
-                    {score(ci) === 4
+                    {score(ci) === course.lessons.length
                       ? "Повторить курс"
                       : score(ci)
                         ? "Продолжить"
@@ -696,7 +888,7 @@ function App() {
                       {done.includes(`lesson/${ci}/${j}`) ? (
                         <Check />
                       ) : (
-                        `0${j + 1}`
+                        String(j + 1).padStart(2, "0")
                       )}{" "}
                       {t[0]}
                       <ChevronRight />
@@ -743,13 +935,6 @@ function App() {
               Выбрать курс <ArrowRight />
             </button>
           </div>
-        </div>
-      )}
-      {loading && (
-        <div className="loader" role="status">
-          <Pixel />
-          Загрузка...
-          <div />
         </div>
       )}
     </>

@@ -1,4 +1,5 @@
-import { ArrowRight, Bomb, Footprints, Timer, Zap } from "lucide-react";
+import { ArrowRight, Binary, Bomb, Footprints, Timer, Zap } from "lucide-react";
+import { GuessNumber } from "./GuessNumber";
 import { Mascot } from "./Mascot";
 import { Minesweeper } from "./Minesweeper";
 import { Snake } from "./Snake";
@@ -131,6 +132,7 @@ function SnakePreview() {
 export function Games({ page, go }: { page: string; go: (p: string) => void }) {
   if (page === "mine") return <Minesweeper go={go} />;
   if (page === "snake") return <Snake go={go} />;
+  if (page === "guess") return <GuessNumber go={go} />;
   return (
     <>
       <h1>Мини-игры</h1>
@@ -143,9 +145,9 @@ export function Games({ page, go }: { page: string; go: (p: string) => void }) {
         <div>
           <strong>Векс, гид по играм</strong>
           <p>
-            В «Сапёре» ты увидишь пошаговую трассировку рекурсии: как
-            reveal() проверяет флаги, считает мины и открывает соседей. А в
-            «Змейке» — живой игровой цикл: где считаются стены, тело и еда.
+            В «Сапёре» разбираем рекурсию, в «Змейке» — игровой цикл, а в
+            «Угадай число» — бинарный поиск. В каждой игре можно следить за
+            строками кода и запускать их по шагам.
           </p>
         </div>
       </div>
@@ -201,6 +203,39 @@ export function Games({ page, go }: { page: string; go: (p: string) => void }) {
             </p>
             <small>
               <Footprints size={16} /> Стрелки и WASD <b>•</b> Игровой цикл
+            </small>
+          </div>
+        </button>
+        <button
+          className="card reveal"
+          style={{ transitionDelay: "140ms" }}
+          onClick={() => go("games/guess")}
+        >
+          <div
+            className="land game-land"
+            style={{
+              background:
+                "radial-gradient(120% 130% at 50% 0%, #30214f 0%, #17162e 58%, #101226 100%)",
+            }}
+          >
+            <div className="guess-preview" aria-hidden="true">
+              <span>1</span>
+              <i />
+              <b>50</b>
+              <i />
+              <span>100</span>
+            </div>
+          </div>
+          <div className="info">
+            <h3>
+              Угадай число <ArrowRight size={21} />
+            </h3>
+            <p>
+              Загадай число, а Векс найдёт его бинарным поиском, каждый раз
+              отбрасывая половину диапазона.
+            </p>
+            <small>
+              <Binary size={16} /> От 1 до 100 <b>•</b> Бинарный поиск
             </small>
           </div>
         </button>

@@ -1703,3 +1703,121 @@ pre {
     gap: 4px;
   }
 }
+
+/* ——— Игра «Угадай число» ——— */
+.guess-stage {
+  min-height: 420px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, #30214f88, transparent 62%),
+    #131526;
+}
+.guess-stage > small {
+  display: block;
+  color: #b9a5ff;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+}
+.guess-number {
+  margin: 14px 0 3px;
+  font-family: "Unbounded Variable", sans-serif;
+  font-size: clamp(76px, 10vw, 112px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.08em;
+  color: #ffe071;
+  text-shadow: 0 0 36px #ffc64c30;
+}
+.guess-range {
+  width: min(100%, 310px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 auto 14px;
+  color: #cbc4e5;
+  font-size: 13px;
+  font-weight: 800;
+}
+.guess-range i {
+  flex: 1;
+  height: 3px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #7654d5, #ffd65b);
+}
+.guess-stage p {
+  max-width: 360px;
+  min-height: 52px;
+  margin: 8px 0 18px;
+  font-size: 14px;
+}
+.guess-answers {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 1fr;
+  gap: 8px;
+  justify-content: center;
+}
+.guess-answers .ctl {
+  justify-content: center;
+  min-width: 0;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.guess-found {
+  color: #d8caff;
+  border-color: #6853a1;
+  background: #28203f;
+}
+.guess-preview {
+  width: min(76%, 300px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.7vw, 22px);
+  color: #c6b3ff;
+  font-family: "Unbounded Variable", sans-serif;
+  font-size: clamp(15px, 2vw, 24px);
+  font-weight: 800;
+}
+.guess-preview span {
+  opacity: 0.68;
+}
+.guess-preview b {
+  display: grid;
+  place-items: center;
+  width: 2.3em;
+  aspect-ratio: 1;
+  border: 1px solid #9a7af7;
+  border-radius: 14px;
+  color: #ffe071;
+  background: #17142c;
+  box-shadow: 0 0 25px #8d67ff35;
+}
+.guess-preview i {
+  width: clamp(14px, 3vw, 42px);
+  height: 2px;
+  background: linear-gradient(90deg, #805de5, #ffd65b);
+}
+@media (max-width: 735px) {
+  .guess-stage {
+    min-height: 370px;
+    padding: 20px 14px;
+  }
+  .guess-answers {
+    gap: 5px;
+  }
+  .guess-answers .ctl {
+    gap: 4px;
+    font-size: 12px;
+    padding: 0 5px;
+  }
+  .guess-answers svg {
+    width: 15px;
+  }
+}
